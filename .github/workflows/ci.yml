@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: barber
+          POSTGRES_USER: barber
+          POSTGRES_PASSWORD: barber
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U barber -d barber"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    env:
+      DJANGO_SECRET_KEY: ci-only-insecure-key
+      DATABASE_URL: postgres://barber:barber@localhost:5432/barber
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+      - name: Install gettext
+        run: sudo apt-get update && sudo apt-get install -y gettext
+      - name: Install dependencies
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check .
+      - name: Format
+        run: uv run ruff format --check .
+      - name: Compile translations
+        run: uv run python manage.py compilemessages --ignore=.venv
+      - name: Check missing migrations
+        run: uv run python manage.py makemigrations --check --dry-run
+      - name: Deploy checks (prod settings)
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+          DJANGO_SECRET_KEY: ci-check-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ
+          DJANGO_ALLOWED_HOSTS: example.pl
+          DJANGO_ADMIN_URL: panel-ci/
+        run: uv run python manage.py check --deploy --fail-level WARNING
+      - name: Tests
+        run: uv run pytest --cov=apps --cov=config --cov-report=term-missing
