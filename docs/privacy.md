@@ -20,10 +20,13 @@ or data protection adviser before going live, and adapt the public privacy polic
 | Staff access log: who revealed a phone, opened, exported or erased a client | `AccessLog` | Accountability (art. 5(2)) | Deleted after `ACCESS_LOG_RETENTION_MONTHS` (24) |
 | Manage link | only a SHA-256 hash in `Booking.manage_token_hash` | Lets the client cancel | Cleared on anonymization |
 | Admin history: which staff member changed which record, with the record's name (for a client: first name and masked phone) | `django_admin_log` | Accountability | Client names are replaced with "anonymized client #id" on anonymization |
+| Failed staff logins: keyed hashes of the username and the IP address | `LoginFailure` | Protection against password guessing (art. 6(1)(f), art. 32) | Deleted after 1 day |
+| Encrypted backups of all of the above and the uploaded images | `./backups` on the server, copied off-site | Recovery after failure (art. 32(1)(c)) | `BACKUP_KEEP_DAYS` (14) days on the server, `BACKUP_KEEP_DAYS` + 1 (15) days in the off-site copy (storage lifecycle rule, old versions included); erased data disappears from backups after that |
+| Container logs: errors and warnings, with booking links masked; no access log, no client IPs | Docker logs | Operation | Rotated, at most 5 × 10 MB per container |
 
 Not stored: surnames, accounts or passwords of clients, IP addresses in readable form,
-cookies other than session and CSRF, analytics. Server and proxy logs (stage 6) must be
-configured not to keep full IP addresses longer than needed.
+cookies other than session and CSRF, analytics, access logs. Caddy's error log drops the
+client address and the requested path.
 
 ## Anonymization
 
@@ -77,8 +80,8 @@ All must be in the EU/EEA and need a data processing agreement (art. 28):
 |---|---|---|
 | SMSAPI.pl (LINK Mobility Poland) | phone, SMS text | sends codes, confirmations, reminders; delivery reports |
 | Email provider (SMTP, chosen by the shop) | client email, message text | only for clients who give an email; staff notifications |
-| Hosting provider (chosen in stage 6) | everything in the database and backups | servers in the EU |
-| Backup storage (stage 6) | encrypted database dumps | encrypted before upload |
+| Hosting provider (to be chosen; EU only) | everything in the database, logs and backups | servers in the EU |
+| Off-site backup storage (to be chosen; EU only) | encrypted database dumps and image archives | encrypted on the server before upload; the provider cannot read them |
 
 No third-party scripts, fonts or trackers are loaded. The interactive map loads from its
 provider only after the visitor clicks it.
@@ -90,8 +93,9 @@ provider only after the visitor clicks it.
 - only hashes of SMS codes and manage links are stored;
 - phones are masked in logs and in staff emails;
 - HTTPS with HSTS, a strict Content Security Policy, and secure cookies;
-- encrypted backups, plus a breach procedure: notify UODO within 72 hours (art. 33). Stage 6
-  documents backup and restore.
+- staff and admin logins throttled against password guessing;
+- encrypted backups (the decryption key is kept off the server), tested restores
+  (docs/deployment.md), plus a breach procedure: notify UODO within 72 hours (art. 33).
 
 ## Records of processing (art. 30)
 

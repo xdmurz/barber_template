@@ -189,8 +189,8 @@ def test_owner_sees_all_barbers_barber_only_self(team):
     anna_page = logged_in(team["anna_user"]).get(url("staff:day") + f"?date={day}")
     html = anna_page.content.decode()
     assert anna_page["X-Robots-Tag"] == "noindex, nofollow"
-    assert "+48••••••701" in html and "702" not in html and "Piotr" not in html
-    assert "+48500600701" not in html
+    assert "+48••••••701" in html and "••••••702" not in html and "Piotr" not in html
+    assert "+48500600701" not in html and "+48500600702" not in html
 
 
 def test_users_without_a_role_are_refused(team):
@@ -479,3 +479,8 @@ def test_no_show_after_completed_resets_last_visit(team):
     browser.post(action, {"action": "completed"})
     browser.post(action, {"action": "no_show"})
     assert Client.objects.get().last_visit_at is None
+
+
+def test_login_page_shows_the_shop_name(team):
+    page = Browser().get(url("staff:login")).content.decode()
+    assert "Test Barber" in page and ">testserver<" not in page

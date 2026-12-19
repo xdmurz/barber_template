@@ -39,3 +39,22 @@ class SecurityHeadersMiddleware:
         response.headers.setdefault("Content-Security-Policy", csp)
         response.headers.setdefault("Permissions-Policy", self.permissions_policy)
         return response
+
+
+class HealthzMiddleware:
+    """Answers ``/healthz`` before anything reads the Host header.
+
+    Container healthchecks call ``http://localhost:8000/healthz``; ``localhost`` is not in
+    production ``ALLOWED_HOSTS``, and the HTTPS redirect would also get in the way. Must be
+    first in ``MIDDLEWARE``.
+    """
+
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponse]) -> None:
+        self.get_response = get_response
+
+    def __call__(self, request: HttpRequest) -> HttpResponse:
+        if request.path == "/healthz":
+            from apps.core.views import healthz
+
+            return healthz(request)
+        return self.get_response(request)

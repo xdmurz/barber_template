@@ -41,7 +41,7 @@ Browser (HTML + CSS + vanilla JS)
         ├── notifications  SMS and email, reminders
         └── privacy        consents, retention, export and erasure
         │
-   PostgreSQL           cron → send_reminders, expire_holds, apply_retention
+   PostgreSQL           scheduler → expire_holds, send_reminders, apply_retention, …
         │
    External services (EU): SMSAPI.pl, SMTP provider
 ```
@@ -51,7 +51,7 @@ Browser (HTML + CSS + vanilla JS)
 ```
 barber_template/
 ├── pyproject.toml, uv.lock, manage.py, .env.example
-├── Dockerfile, docker-compose.yml, Caddyfile (stage 6)
+├── Dockerfile, docker-compose.yml, docker-compose.prod.yml, deploy/ (Caddyfile, backup)
 ├── config/     settings/(base, dev, prod, test), urls.py
 ├── apps/       core, catalog, scheduling, bookings, verification, notifications, privacy
 ├── templates/  base, core, booking, staff, emails, sms
@@ -262,7 +262,7 @@ slots of all barbers are merged and the booking goes to the least busy barber.
 
 ## Reminders and privacy (stage 5)
 
-- **Reminders** (`apps/bookings/reminders.py`, command `send_reminders`, cron every 5–10
+- **Reminders** (`apps/bookings/reminders.py`, command `send_reminders`, every 5
   min): offsets in `BOOKING_REMINDERS_MIN` (default 1440, 120). Only the nearest due
   reminder is sent; `Booking.last_reminder_min` is claimed by a conditional update before
   sending, so a reminder goes out once even with parallel or late runs. A reminder that fell
@@ -295,6 +295,43 @@ slots of all barbers are merged and the booking goes to the least busy barber.
 - **`cleanup_media`** (daily) deletes files in the upload folders (`RandomName`) that no
   record references and that are older than 24 h.
 - Details for the owner: `docs/privacy.md`.
+
+## Deployment (stage 6)
+
+- `docker-compose.prod.yml`: `caddy` (HTTPS via Let's Encrypt, `www` redirect, serves
+  `/media/` read-only with `nosniff` and `default-src 'none'`, answers 404 for `/healthz`,
+  no access log), `web` (migrate, then Gunicorn; static files by WhiteNoise; healthcheck on
+  `/healthz`), `db` (PostgreSQL 17, not published), `scheduler` (`run_scheduler`),
+  `backup` (daily `pg_dump` and media tar streamed into `age` public-key encryption; the
+  private key never touches the server; `pipefail`, a size floor, rotation only after a
+  good backup, `.last-success` / `.last-failure` markers watched by a healthcheck and the
+  daily `check_backups` job; `restore.sh` replaces the whole schema in one transaction), `media-init` (one-off `chown` of the uploads
+  volume; other services mount it with `nocopy`). Logs rotated (json-file, 5 × 10 MB).
+  Configuration: `.env.production` (`deploy/env.production.example`). One stack per server.
+- `HealthzMiddleware` (first in `MIDDLEWARE`) answers `/healthz` before host validation and
+  the HTTPS redirect, so container healthchecks work with production `ALLOWED_HOSTS`.
+- **Scheduler** (`apps/core/scheduler.py`): `expire_holds` and `send_reminders` every 5
+  minutes, `apply_retention`, `cleanup_media` and `check_backups` daily at
+  `SCHEDULER_DAILY_AT` (not on the
+  first day if started later). A failing job is logged and does not stop the others; all
+  jobs are idempotent.
+- **Login throttling** (`apps/staff/throttle.py`): failed password logins on the staff and
+  admin login pages are stored as keyed hashes of username and IP (`LoginFailure`). An
+  address over `STAFF_LOGIN_LIMIT_PER_USER` failures for one account, or
+  `STAFF_LOGIN_LIMIT_PER_IP` in total, within 15 minutes is refused. The lock is per
+  address so nobody can lock the staff out; many-address guessing still meets the 2FA
+  lockout. Success clears the account's failures; `unlock_logins` clears by hand; rows
+  older than a day are deleted by `apply_retention`.
+- **Error emails** (`config/reporting.py`): to `ERROR_EMAILS`, message and traceback only
+  (no request data or variables), long URL segments (tokens) masked, each error at most once
+  per 10 minutes. Django's own error emails are switched off (they include request data).
+- **No access logs** in Gunicorn or Caddy: request lines carry manage links, and client IPs
+  are personal data. `MaskSecretsFilter` masks token-like path segments in every console
+  log line (Django logs 4xx paths); Caddy's error log drops client address, URI and
+  headers.
+- CI validates the production compose file and the Caddyfile, builds the images, and runs
+  a real backup (as another owner uid) and a failing one against a throwaway PostgreSQL.
+- Operations: `docs/deployment.md`; adapting to a shop: `docs/customization.md`.
 
 ## Testing the site end to end (owner requirement)
 

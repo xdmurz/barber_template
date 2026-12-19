@@ -199,7 +199,7 @@ def test_retention_deletes_old_logs(shop):
 
     assert apply_retention(NOW, dry_run=True) == {
         "clients_anonymized": 0, "sms_deleted": 1, "verifications_deleted": 1,
-        "access_log_deleted": 1}  # fmt: skip
+        "access_log_deleted": 1, "login_failures_deleted": 0}  # fmt: skip
     assert SmsMessage.objects.count() == 2  # dry run changed nothing
     apply_retention(NOW)
     assert list(SmsMessage.objects.values_list("body", flat=True)) == ["y"]

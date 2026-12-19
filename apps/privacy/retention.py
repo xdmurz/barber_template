@@ -76,7 +76,7 @@ def stale_clients(now: datetime):
 
 
 def apply_retention(now: datetime | None = None, *, dry_run: bool = False) -> dict:
-    from apps.staff.models import AccessLog
+    from apps.staff.models import AccessLog, LoginFailure
 
     now = now or timezone.now()
     clients = list(stale_clients(now))
@@ -88,11 +88,13 @@ def apply_retention(now: datetime | None = None, *, dry_run: bool = False) -> di
         booking__created_at__lt=now - timedelta(days=settings.VERIFICATION_RETENTION_DAYS)
     ).exclude(booking__status=Booking.Status.PENDING)
     access = AccessLog.objects.filter(at__lt=months_ago(now, settings.ACCESS_LOG_RETENTION_MONTHS))
+    login_failures = LoginFailure.objects.filter(at__lt=now - timedelta(days=1))
     result = {
         "clients_anonymized": len(clients),
         "sms_deleted": sms.count(),
         "verifications_deleted": verifications.count(),
         "access_log_deleted": access.count(),
+        "login_failures_deleted": login_failures.count(),
     }
     if dry_run:
         return result
@@ -104,6 +106,7 @@ def apply_retention(now: datetime | None = None, *, dry_run: bool = False) -> di
     sms.delete()
     verifications.delete()
     access.delete()
+    login_failures.delete()
     logger.info("Retention: %s", result)
     return result
 

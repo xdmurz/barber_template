@@ -68,8 +68,8 @@ docker compose exec web python manage.py send_test_email you@example.pl
 or charging. With a real provider the code is masked (`••••••`) in the SMS log.
 
 Unconfirmed bookings hold their time for `BOOKING_HOLD_MIN` (10) minutes. Release holds and
-delete day-old unconfirmed bookings with `python manage.py expire_holds` (cron in production,
-every 5 minutes). Abuse limits (`BOOKING_LIMIT_*`, `SMS_LIMIT_*`, `SMS_DAILY_CAP`) and the
+delete day-old unconfirmed bookings with `python manage.py expire_holds` (the scheduler runs
+it every 5 minutes in production). Abuse limits (`BOOKING_LIMIT_*`, `SMS_LIMIT_*`, `SMS_DAILY_CAP`) and the
 accepted country prefixes (`BOOKING_PHONE_PREFIXES`, default `+48`) are in `.env.example`.
 
 Legal pages: `/pl/polityka-prywatnosci/` and `/pl/regulamin/` (templates in
@@ -89,22 +89,18 @@ setup: `STAFF_REQUIRE_2FA=False`). Lost phone: `python manage.py reset_2fa <user
 
 ## Scheduled jobs, reminders and privacy
 
-Four management commands run from cron in production (stage 6 sets up the scheduler). Each
-can be run by hand to test it:
+Five management commands run periodically. In production the `scheduler` container runs
+them (`manage.py run_scheduler`, no cron needed); `run_scheduler --once` runs all of them
+once. Each can also be run by hand to test it:
 
 | Command | When | What it does |
 |---|---|---|
 | `expire_holds` | every 5 min | releases timed-out holds, deletes day-old unconfirmed bookings |
 | `send_reminders` | every 5–10 min | SMS reminders 24 h and 2 h before the visit (`BOOKING_REMINDERS_MIN`) |
-| `apply_retention [--dry-run]` | daily | anonymizes clients with no booking in `DATA_RETENTION_MONTHS`, deletes old SMS log / code records / access log |
+| `apply_retention [--dry-run]` | daily | anonymizes clients with no booking in `DATA_RETENTION_MONTHS`, deletes old SMS log / code records / access log / failed staff logins |
 | `cleanup_media [--dry-run]` | daily | deletes uploaded images no record uses (left by failed saves) |
+| `check_backups` | daily | emails `ERROR_EMAILS` if the last backup failed or none is recent (production, `BACKUP_DIR`) |
 
-```cron
-*/5 * * * *  docker compose exec -T web python manage.py expire_holds
-*/5 * * * *  docker compose exec -T web python manage.py send_reminders
-30 3 * * *   docker compose exec -T web python manage.py apply_retention
-45 3 * * *   docker compose exec -T web python manage.py cleanup_media
-```
 
 Each reminder is sent once, even if cron runs late or twice; a late run sends only the
 nearest reminder, and a reminder that fell due before the visit was booked is skipped.
@@ -119,6 +115,14 @@ access log. Details and the list of processors: [docs/privacy.md](docs/privacy.m
 **SMS delivery reports:** set `SMSAPI_CALLBACK_TOKEN` (a long random value). Each SMS then
 asks SMSAPI to report delivery to `SITE_URL/sms/delivery/<token>/`, and the SMS log in the
 admin shows *delivered* / *not delivered*.
+
+## Production
+
+[docs/deployment.md](docs/deployment.md) explains the server setup step by step:
+`docker-compose.prod.yml` runs Caddy (HTTPS), Gunicorn/Django, PostgreSQL, the scheduler
+and encrypted daily backups, configured by one `.env.production` file
+(template: `deploy/env.production.example`). Adapting the site to a shop:
+[docs/customization.md](docs/customization.md).
 
 ## Running tests
 
@@ -163,3 +167,5 @@ docker compose exec web python manage.py compilemessages --ignore=.venv
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): architecture, decisions and roadmap.
 - [docs/privacy.md](docs/privacy.md): personal data inventory, retention, processors, data
   requests (RODO).
+- [docs/deployment.md](docs/deployment.md): server setup, backups, updates, monitoring.
+- [docs/customization.md](docs/customization.md): content, booking rules, look, texts.

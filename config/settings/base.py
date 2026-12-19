@@ -3,9 +3,11 @@
 Every environment-specific value comes from environment variables (see .env.example).
 """
 
+import re
 from pathlib import Path
 
 import environ
+from django.core.exceptions import ImproperlyConfigured
 from django.utils.translation import gettext_lazy as _
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -38,6 +40,7 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    "apps.core.middleware.HealthzMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "apps.core.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
@@ -195,6 +198,27 @@ ADMIN_URL = env("DJANGO_ADMIN_URL", default="admin/")
 # Staff panel and admin require an authenticator-app code after the password.
 STAFF_REQUIRE_2FA = env.bool("STAFF_REQUIRE_2FA", default=True)
 LOGIN_URL = "staff:login"
+# Failed password logins (staff panel and admin) allowed in 15 minutes from one address:
+# per account, and in total. Then that address is refused for the rest of the window.
+STAFF_LOGIN_LIMIT_PER_USER = env.int("STAFF_LOGIN_LIMIT_PER_USER", default=10)
+STAFF_LOGIN_LIMIT_PER_IP = env.int("STAFF_LOGIN_LIMIT_PER_IP", default=30)
+
+# --- Scheduler (run_scheduler) ---------------------------------------------------------
+# Local time of the daily jobs (apply_retention, cleanup_media, check_backups), "HH:MM";
+# in production keep it shortly after BACKUP_AT.
+SCHEDULER_DAILY_AT = env("SCHEDULER_DAILY_AT", default="03:30")
+if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", SCHEDULER_DAILY_AT):
+    raise ImproperlyConfigured('SCHEDULER_DAILY_AT must look like "03:30".')
+
+# Folder with the backup files, watched by the daily check_backups job ("" = no check).
+BACKUP_DIR = env("BACKUP_DIR", default="")
+BACKUP_MAX_AGE_HOURS = env.int("BACKUP_MAX_AGE_HOURS", default=26)
+
+# --- Error emails -----------------------------------------------------------------------
+# Who gets an email about server errors (comma separated; empty = nobody). The email has
+# the message and traceback without request data or variable values; secret-looking URL
+# parts are masked. Exception messages themselves can still contain data.
+ADMINS = [("", e) for e in env.list("ERROR_EMAILS", default=[])]
 
 # --- Security (all environments) -------------------------------------------
 SESSION_COOKIE_HTTPONLY = True
@@ -226,11 +250,26 @@ PERMISSIONS_POLICY = "camera=(), microphone=(), geolocation=(), payment=(), usb=
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
+    "filters": {"mask_secrets": {"()": "config.reporting.MaskSecretsFilter"}},
     "formatters": {
         "simple": {"format": "{asctime} {levelname} {name} {message}", "style": "{"},
     },
     "handlers": {
-        "console": {"class": "logging.StreamHandler", "formatter": "simple"},
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "simple",
+            # Booking links and callback tokens in logged paths are masked.
+            "filters": ["mask_secrets"],
+        },
+        "error_email": {"class": "config.reporting.ErrorEmailHandler", "level": "ERROR"},
     },
-    "root": {"handlers": ["console"], "level": env("DJANGO_LOG_LEVEL", default="INFO")},
+    "loggers": {
+        # Replace Django's default handlers: its error email would include request data
+        # (phone numbers, codes). Errors reach error_email through the root logger.
+        "django": {"handlers": [], "level": "INFO", "propagate": True},
+    },
+    "root": {
+        "handlers": ["console", "error_email"],
+        "level": env("DJANGO_LOG_LEVEL", default="INFO"),
+    },
 }

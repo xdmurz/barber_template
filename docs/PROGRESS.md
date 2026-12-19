@@ -4,7 +4,7 @@ This file says where the work stands and how to pick it up. It is written for a 
 or an AI assistant taking over without any earlier context. Read it first, then
 [ARCHITECTURE.md](ARCHITECTURE.md), which is the source of truth for the design and roadmap.
 
-_Last updated: 2026-12-19 (stage 5 done; stage 6 next)._
+_Last updated: 2026-12-19 (stage 6 done: the MVP roadmap is complete)._
 
 ## Current status
 
@@ -16,14 +16,42 @@ _Last updated: 2026-12-19 (stage 5 done; stage 6 next)._
 | 3. Booking and SMS code | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `bc9fce5` |
 | 4. Staff | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `f17b2d1` |
 | 5. Reminders and privacy | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `4acf2df` |
-| 6. Deployment | Not started (hosting not chosen) | — |
+| 6. Deployment | Done (no real deploy: hosting not chosen): reviewer PASS (3 rounds), gatekeeper APPROVE | STAGE6HASH |
 
-**Next step:** stage 6 (deployment) from the ARCHITECTURE roadmap: Caddy, Gunicorn,
-WhiteNoise, encrypted backups, error monitoring, a cron/scheduler for the four jobs,
-`docs/deployment.md`, `docs/customization.md`. Hosting is not chosen: prepare everything,
-deploy nothing. Carried into stage 6: proxy rate limit for the staff login and 2FA pages,
-`/healthz` vs `ALLOWED_HOSTS`, media served by the proxy, proxy logs without full IPs.
-After stage 6 the owner wants a stop and a demo of the site before anything else.
+**Next step:** all six stages are done; the MVP roadmap is complete. The owner asked to
+stop after stage 6 and see the site before anything else: the demo was shown at the end
+of the build, and the owner decides what comes next. Nothing is pushed: commits are local
+(push only when the owner asks). Before going live:
+1. choose an EU host and follow `docs/deployment.md` (checklist at the end);
+2. run the CI `deploy-files` job on GitHub once (so far it was run locally from the YAML);
+3. run the e2e browser test against a staging host (`docs/deployment.md` section 10; on
+   the owner's PC Kaspersky HTTPS scanning blocks the local certificate of
+   https://localhost:8443).
+
+Stage 6 review in short: round 1 failed (backup failures reported as success, backups
+unreadable by the server user, staff lock-out by anyone, tokens in console logs, no log
+rotation, stale backup retention, compose project name); round 2 failed on one major
+(backup marker unreadable by the scheduler when `BACKUP_UID` is not 1000) plus minors
+(failed nights not reported, media restore owner, rotation, rollback leaving new tables,
+off-site copy deletable from the server, IPv6 rotation, email subjects, docs); round 3
+passed and its minors were fixed. All fixes were checked on the local production stack.
+Open cosmetic point: Caddy's own 404 for a missing `/media/` file still sends
+`Server: Caddy`.
+
+Stage 6 in short: `docker-compose.prod.yml` (Caddy, Gunicorn, PostgreSQL, scheduler,
+encrypted backups with age, media-init), `deploy/` (Caddyfile, backup and restore
+scripts, `env.production.example`), `run_scheduler`, `HealthzMiddleware`, login throttling
+(`LoginFailure`, staff migration 0005), error emails without personal data, no access
+logs (Caddy keeps an error log without IPs or URLs), Docker log rotation, CI job for the
+deploy files (including a broken-dump backup that must fail), `docs/deployment.md`, `docs/customization.md`; fix: the staff
+login page showed the domain instead of the shop name. Tests:
+`tests/test_deployment.py`. The production stack was run locally (project `barber-local`,
+https://localhost:8443) with a local-only `.env.production` (git-ignored): pages, media,
+headers, backup (as another owner uid), a failing backup and its email check, a full
+database restore (also from a broken file: database untouched), media restore owner,
+scheduler all checked. The e2e browser test passes on
+the dev server; on the local production stack the owner's antivirus (Kaspersky HTTPS
+scanning) blocks Caddy's local certificate, so it was not run there.
 
 Stage 5 in short: `send_reminders` (24 h and 2 h SMS), `apply_retention`
 (anonymization and log retention), `cleanup_media`, export and erasure actions in the
@@ -122,7 +150,7 @@ defaults; change them if the owner decides otherwise.
 - Orphaned uploads left by rolled-back transactions: deleted by `cleanup_media` (stage 5).
 - SMS provider SMSAPI.pl and SMTP email: no credentials yet. Stage 3 builds them behind
   backends, with a dev "outbox" page and Mailpit so everything can be checked locally.
-- Hosting: not chosen; stage 6 will prepare the deployment files and docs without deploying.
+- Hosting: not chosen; stage 6 prepared the deployment files and docs without deploying.
 - Online cancellation until 120 minutes before the visit (`BOOKING_CANCEL_NOTICE_MIN`).
 - SMS texts drop Polish letters by default (`SMS_ASCII_ONLY`): 160 instead of 70 characters
   per SMS, so each message costs one SMS.
@@ -139,24 +167,20 @@ defaults; change them if the owner decides otherwise.
 
 ## Known limitations carried forward
 
-- `/healthz` goes through `ALLOWED_HOSTS`; container healthchecks via `localhost` need care
-  (stage 6).
-- Media files in production must be served by the reverse proxy (stage 6).
 - `WorkingHours.end` must be after `start`: no shift ending at 24:00 and no overnight
   shifts (fine for a barbershop).
 - SMS are sent synchronously in the request (SMSAPI answers in well under a second;
   10 s timeout). A queue is not needed at this scale.
-- Cron for `expire_holds`, `send_reminders`, `apply_retention` and `cleanup_media` is set up
-  in stage 6; until then run them by hand (README).
+- The periodic jobs run in the `scheduler` container (production); in the dev setup run
+  them by hand (README).
 - The e2e browser test (`tests/e2e/`) runs against a live site and is not part of CI.
 - A reminder SMS with a long shop name, service name and phone can exceed 160 characters
   and be billed as two SMS; keep names short or shorten the text in the `.po` file.
-- Password guessing on the staff login page is not throttled in the app; the 2FA code still
-  protects the account. Stage 6 adds a rate limit at the reverse proxy for the staff login
-  and two-factor pages (this also caps parallel 2FA guesses, which today can exceed five by
-  about one per worker).
+- Password logins are throttled in the app (stage 6). Parallel authenticator-code guesses
+  can exceed five by about one per Gunicorn worker before the lock; they need the password
+  first. Caddy has no built-in rate limit; a plugin could add one if ever needed.
 - After `reset_2fa`, a still-open password session lands on authenticator setup (same risk
-  as first-login enrolment). Stage 6 docs: reset 2FA together with a password change.
+  as first-login enrolment); docs/deployment.md says to change the password as well.
 - The SMS log is deleted after 90 days by `apply_retention` (stage 5).
 - Rate limits are count-then-insert without a lock: parallel requests can exceed them by a
   few messages. Acceptable at this scale; the daily cap bounds the cost.

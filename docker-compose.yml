@@ -1,4 +1,4 @@
-# Local development stack. Production setup (Caddy, backups) comes in stage 6.
+# Local development stack. Production: docker-compose.prod.yml and docs/deployment.md.
 services:
   db:
     image: postgres:17-alpine

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: barber_template\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:14+0100\n"
+"POT-Creation-Date: 2026-12-19 17:35+0100\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -111,7 +111,7 @@ msgid "language"
 msgstr ""
 
 #: apps/bookings/models.py:29 apps/bookings/models.py:111
-#: apps/notifications/models.py:52 apps/staff/models.py:66
+#: apps/notifications/models.py:52 apps/staff/models.py:82
 msgid "created at"
 msgstr ""
 
@@ -146,7 +146,7 @@ msgstr ""
 msgid "awaiting SMS code"
 msgstr ""
 
-#: apps/bookings/models.py:61 apps/staff/models.py:60
+#: apps/bookings/models.py:61 apps/staff/models.py:76
 msgid "confirmed"
 msgstr ""
 
@@ -324,12 +324,12 @@ msgid "booking/visit/<token:token>/calendar.ics"
 msgstr ""
 
 #: apps/catalog/admin.py:14 apps/catalog/admin.py:35 apps/core/admin.py:18
-#: config/settings/base.py:95
+#: config/settings/base.py:98
 msgid "Polish"
 msgstr ""
 
 #: apps/catalog/admin.py:15 apps/catalog/admin.py:36 apps/core/admin.py:19
-#: config/settings/base.py:96
+#: config/settings/base.py:99
 msgid "English"
 msgstr ""
 
@@ -886,7 +886,7 @@ msgstr ""
 msgid "erased client data"
 msgstr ""
 
-#: apps/staff/models.py:21 apps/staff/models.py:57
+#: apps/staff/models.py:21 apps/staff/models.py:73
 msgid "user"
 msgstr ""
 
@@ -906,12 +906,24 @@ msgstr ""
 msgid "access log"
 msgstr ""
 
-#: apps/staff/models.py:69
+#: apps/staff/models.py:59
+msgid "failed login"
+msgstr ""
+
+#: apps/staff/models.py:60
+msgid "failed logins"
+msgstr ""
+
+#: apps/staff/models.py:85
 msgid "two-factor device"
 msgstr ""
 
-#: apps/staff/models.py:70
+#: apps/staff/models.py:86
 msgid "two-factor devices"
+msgstr ""
+
+#: apps/staff/throttle.py:59
+msgid "Too many failed logins. Try again in 15 minutes."
 msgstr ""
 
 #: apps/staff/urls.py:9
@@ -938,11 +950,11 @@ msgstr ""
 msgid "staff/visit/<uuid:public_id>/"
 msgstr ""
 
-#: apps/staff/views.py:257
+#: apps/staff/views.py:259
 msgid "This time overlaps another visit of this barber."
 msgstr ""
 
-#: apps/staff/views.py:260
+#: apps/staff/views.py:262
 msgid "The visit could not be saved. Please try again."
 msgstr ""
 

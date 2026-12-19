@@ -7,7 +7,8 @@ and a staff account (see README "End-to-end browser test"):
       uv run --group e2e pytest tests/e2e -o addopts="" -p no:django --confcutdir=tests/e2e
 
 Set E2E_BROWSER_CHANNEL=msedge or chrome to use an installed browser instead of running
-``playwright install chromium``.
+``playwright install chromium``. E2E_INSECURE=1 accepts a self-signed certificate (the
+production stack tried on localhost, docs/deployment.md section 11).
 """
 
 import os
@@ -29,8 +30,22 @@ def browser():
     with sync_api.sync_playwright() as p:
         channel = os.environ.get("E2E_BROWSER_CHANNEL") or None
         browser = p.chromium.launch(channel=channel)
-        yield browser
+        yield Browser(browser, insecure=os.environ.get("E2E_INSECURE") == "1")
         browser.close()
+
+
+class Browser:
+    """Fresh, isolated pages and contexts, optionally accepting a self-signed certificate."""
+
+    def __init__(self, browser, insecure: bool) -> None:
+        self._browser = browser
+        self._options = {"ignore_https_errors": insecure}
+
+    def new_context(self, **kwargs):
+        return self._browser.new_context(**self._options, **kwargs)
+
+    def new_page(self, **kwargs):
+        return self._browser.new_page(**self._options, **kwargs)
 
 
 def latest_code(browser, phone_tail: str) -> str:

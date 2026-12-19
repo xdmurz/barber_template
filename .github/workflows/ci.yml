@@ -56,3 +56,42 @@ jobs:
         run: uv run python manage.py check --deploy --fail-level WARNING
       - name: Tests
         run: uv run pytest --cov=apps --cov=config --cov-report=term-missing
+
+  deploy-files:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate the production compose file
+        run: |
+          cp deploy/env.production.example .env.production
+          docker compose -f docker-compose.prod.yml --env-file .env.production config --quiet
+      - name: Validate the Caddyfile
+        run: |
+          docker run --rm -e SITE_DOMAIN=example.pl -e ACME_EMAIL=admin@example.pl \
+            -v "$PWD/deploy/Caddyfile:/etc/caddy/Caddyfile:ro" caddy:2-alpine \
+            caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile
+      - name: Build the images
+        run: docker compose -f docker-compose.prod.yml --env-file .env.production build web backup
+      - name: Check the shell scripts
+        run: sh -n deploy/backup/backup.sh && sh -n deploy/backup/restore.sh
+      - name: Backups work as another owner and failures are reported
+        run: |
+          set -eu
+          docker build -q -t barber-backup deploy/backup
+          key=$(docker run --rm --entrypoint age-keygen barber-backup 2>/dev/null | sed -n 's/^# public key: //p')
+          docker network create bk
+          docker run -d --rm --name bkdb --network bk -e POSTGRES_PASSWORD=pw postgres:17-alpine
+          until docker exec bkdb pg_isready -h 127.0.0.1 -U postgres -q; do sleep 1; done
+          docker exec bkdb psql -U postgres -qc "create table t as select g, md5(g::text) from generate_series(1, 2000) g"
+          # Named volumes keep Linux permissions (as on the server).
+          docker volume create bk-files; docker volume create bk-media
+          run() { docker run --rm --network bk -e PGHOST="$1" -e PGUSER=postgres -e PGPASSWORD=pw \
+            -e PGDATABASE=postgres -e BACKUP_AGE_RECIPIENT="$key" -e BACKUP_UID=1001 -e BACKUP_GID=1001 \
+            -v bk-files:/backups -v bk-media:/media barber-backup backup.sh now; }
+          run bkdb
+          # The scheduler (uid 1000) must be able to read the marker.
+          docker run --rm --user 1000 -v bk-files:/b alpine cat /b/.last-success
+          if run nohost; then echo "backup.sh succeeded with a broken database dump"; exit 1; fi
+          docker run --rm --user 1000 -v bk-files:/b alpine sh -c \
+            'cat /b/.last-failure && test "$(ls /b | grep -c part)" = 0 && test "$(ls /b/*.age | wc -l)" = 2'
+          docker stop bkdb

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: barber_template\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 17:14+0100\n"
+"POT-Creation-Date: 2026-12-19 17:35+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -112,7 +112,7 @@ msgid "language"
 msgstr "język"
 
 #: apps/bookings/models.py:29 apps/bookings/models.py:111
-#: apps/notifications/models.py:52 apps/staff/models.py:66
+#: apps/notifications/models.py:52 apps/staff/models.py:82
 msgid "created at"
 msgstr "utworzono"
 
@@ -147,7 +147,7 @@ msgstr "zanonimizowany klient nr %(id)s"
 msgid "awaiting SMS code"
 msgstr "czeka na kod SMS"
 
-#: apps/bookings/models.py:61 apps/staff/models.py:60
+#: apps/bookings/models.py:61 apps/staff/models.py:76
 msgid "confirmed"
 msgstr "potwierdzona"
 
@@ -333,12 +333,12 @@ msgid "booking/visit/<token:token>/calendar.ics"
 msgstr "rezerwacja/wizyta/<token:token>/kalendarz.ics"
 
 #: apps/catalog/admin.py:14 apps/catalog/admin.py:35 apps/core/admin.py:18
-#: config/settings/base.py:95
+#: config/settings/base.py:98
 msgid "Polish"
 msgstr "Polski"
 
 #: apps/catalog/admin.py:15 apps/catalog/admin.py:36 apps/core/admin.py:19
-#: config/settings/base.py:96
+#: config/settings/base.py:99
 msgid "English"
 msgstr "Angielski"
 
@@ -899,7 +899,7 @@ msgstr "wyeksportował(a) dane klienta"
 msgid "erased client data"
 msgstr "usunął(-ęła) dane klienta"
 
-#: apps/staff/models.py:21 apps/staff/models.py:57
+#: apps/staff/models.py:21 apps/staff/models.py:73
 msgid "user"
 msgstr "użytkownik"
 
@@ -919,13 +919,25 @@ msgstr "wpis rejestru dostępu"
 msgid "access log"
 msgstr "rejestr dostępu"
 
-#: apps/staff/models.py:69
+#: apps/staff/models.py:59
+msgid "failed login"
+msgstr "nieudane logowanie"
+
+#: apps/staff/models.py:60
+msgid "failed logins"
+msgstr "nieudane logowania"
+
+#: apps/staff/models.py:85
 msgid "two-factor device"
 msgstr "urządzenie logowania dwuetapowego"
 
-#: apps/staff/models.py:70
+#: apps/staff/models.py:86
 msgid "two-factor devices"
 msgstr "urządzenia logowania dwuetapowego"
+
+#: apps/staff/throttle.py:59
+msgid "Too many failed logins. Try again in 15 minutes."
+msgstr "Zbyt wiele nieudanych logowań. Spróbuj ponownie za 15 minut."
 
 #: apps/staff/urls.py:9
 msgid "staff/"
@@ -951,11 +963,11 @@ msgstr "personel/nowa/"
 msgid "staff/visit/<uuid:public_id>/"
 msgstr "personel/wizyta/<uuid:public_id>/"
 
-#: apps/staff/views.py:257
+#: apps/staff/views.py:259
 msgid "This time overlaps another visit of this barber."
 msgstr "Ten termin nachodzi na inną wizytę tego barbera."
 
-#: apps/staff/views.py:260
+#: apps/staff/views.py:262
 msgid "The visit could not be saved. Please try again."
 msgstr "Nie udało się zapisać wizyty. Spróbuj ponownie."
 

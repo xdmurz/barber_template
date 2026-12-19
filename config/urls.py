@@ -9,6 +9,9 @@ from apps.core.sitemaps import StaticViewSitemap
 from apps.core.views import healthz, robots_txt
 from apps.notifications.views import delivery_report, outbox_view
 from apps.scheduling.views import days_view, slots_view
+from apps.staff.throttle import ThrottledAdminAuthenticationForm
+
+admin.site.login_form = ThrottledAdminAuthenticationForm
 
 urlpatterns = [
     path("healthz", healthz, name="healthz"),

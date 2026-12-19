@@ -1,0 +1,58 @@
+# HTTPS with automatic Let's Encrypt certificates for SITE_DOMAIN.
+# No access log is written, and Caddy's own error log drops client addresses, request
+# paths (they can hold booking links) and headers (privacy by default).
+{
+	email {$ACME_EMAIL}
+	log default {
+		output stderr
+		format filter {
+			wrap console
+			fields {
+				request>remote_ip delete
+				request>client_ip delete
+				request>remote_port delete
+				request>uri delete
+				request>headers delete
+			}
+		}
+	}
+}
+
+# Remove this block if the domain has no "www" DNS record (Caddy would keep trying to get
+# a certificate for it).
+www.{$SITE_DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	redir https://{$SITE_DOMAIN}{uri} permanent
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	request_body {
+		max_size 10MB
+	}
+
+	# Uploaded images (hero, barbers, gallery): re-encoded WebP with random names.
+	handle_path /media/* {
+		root * /srv/media
+		header {
+			Cache-Control "public, max-age=2592000"
+			X-Content-Type-Options nosniff
+			Content-Security-Policy "default-src 'none'"
+			Strict-Transport-Security "max-age=31536000; includeSubDomains"
+			-Server
+		}
+		file_server
+	}
+
+	# The health check is for the containers only.
+	handle /healthz {
+		respond 404
+	}
+
+	handle {
+		reverse_proxy web:8000
+	}
+
+	header -Server
+}

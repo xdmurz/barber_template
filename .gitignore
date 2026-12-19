@@ -17,6 +17,9 @@ htmlcov/
 .env.*
 !.env.example
 
+# Backups (encrypted, but they belong off the repository)
+/backups/
+
 # OS / IDE
 .DS_Store
 Thumbs.db

@@ -30,6 +30,7 @@ from .forms import CodeForm, StaffBookingForm
 from .middleware import SESSION_KEY, device_marker
 from .models import AccessLog, TOTPDevice
 from .roles import can_use_panel, is_owner, visible_barbers
+from .throttle import ThrottledAuthenticationForm
 
 MAX_2FA_ATTEMPTS = 5
 LOCKOUT = timedelta(minutes=15)
@@ -53,10 +54,17 @@ def panel_view(view):
 
 class LoginView(auth_views.LoginView):
     template_name = "staff/login.html"
+    authentication_form = ThrottledAuthenticationForm
     redirect_authenticated_user = True
 
     def get_default_redirect_url(self):
         return reverse("staff:day")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        # Django's LoginView sets "site" to the current domain; templates expect the shop.
+        context["site"] = SiteSettings.load()
+        return context
 
 
 class LogoutView(auth_views.LogoutView):

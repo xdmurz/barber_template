@@ -10,3 +10,4 @@ staticfiles
 media
 htmlcov
 .coverage
+backups

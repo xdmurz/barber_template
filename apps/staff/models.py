@@ -47,6 +47,22 @@ class AccessLog(models.Model):
         return f"{self.user} – {self.get_action_display()}"
 
 
+class LoginFailure(models.Model):
+    """One failed password login (see ``throttle.py``). Keys are keyed hashes, not names
+    or addresses; rows older than a day are deleted by ``apply_retention``."""
+
+    user_key = models.CharField(max_length=64, db_index=True)
+    ip_key = models.CharField(max_length=64, db_index=True)
+    at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        verbose_name = _("failed login")
+        verbose_name_plural = _("failed logins")
+
+    def __str__(self) -> str:
+        return f"failed login {self.at:%Y-%m-%d %H:%M}"
+
+
 class TOTPDevice(models.Model):
     """Authenticator app of a staff account (RFC 6238 time-based codes)."""
 
