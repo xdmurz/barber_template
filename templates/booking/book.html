@@ -1,0 +1,132 @@
+{% extends "booking/base_booking.html" %}
+{% load i18n formatting %}
+
+{% block title %}{% translate "Book a visit" %} – {{ site.name }}{% endblock %}
+
+{% block booking %}
+<ol class="steps" aria-label="{% translate "Booking steps" %}">
+  {% for name in steps %}
+  <li class="steps__item{% if name == step %} steps__item--current{% endif %}"{% if name == step %} aria-current="step"{% endif %}>
+    {% if name == "service" %}{% translate "Service" %}{% elif name == "barber" %}{% translate "Barber" %}{% elif name == "date" %}{% translate "Day" %}{% elif name == "time" %}{% translate "Time" %}{% else %}{% translate "Your details" %}{% endif %}
+  </li>
+  {% endfor %}
+</ol>
+
+<div class="booking__grid">
+  <div class="booking__main">
+    {% if notice %}
+    <div class="notice notice--error" role="alert">
+      {% if notice == "slot_taken" %}{% translate "Someone has just booked this time. Please choose another one." %}
+      {% elif notice == "rate_limited" %}{% translate "Too many booking attempts from this number or network. Try again later or call us." %}
+      {% elif notice == "sms_failed" %}{% translate "We could not send the SMS with the code. Check the number and try again, or call us." %}
+      {% endif %}
+    </div>
+    {% endif %}
+
+    {% if step == "service" %}
+      <h2 class="booking__title">{% translate "Choose a service" %}</h2>
+      {% if services %}
+      <ul class="choices">
+        {% for item in services %}{% with service=item.service %}
+        <li>
+          <a class="choice" href="{{ item.url }}">
+            <span class="choice__name">{{ service.name }}</span>
+            <span class="choice__meta">{% blocktranslate count minutes=service.duration_min %}{{ minutes }} min{% plural %}{{ minutes }} min{% endblocktranslate %}</span>
+            <span class="choice__price">{% if service.price_is_from %}{% blocktranslate with price=service.price_pln|pln %}from {{ price }}{% endblocktranslate %}{% else %}{{ service.price_pln|pln }}{% endif %}</span>
+          </a>
+        </li>
+        {% endwith %}{% endfor %}
+      </ul>
+      {% else %}
+      <p>{% translate "Online booking is not available right now." %}{% if site.phone %} {% translate "Call us:" %} <a href="tel:{{ site.phone }}">{{ site.phone|phone_display }}</a>{% endif %}</p>
+      {% endif %}
+
+    {% elif step == "barber" %}
+      <h2 class="booking__title">{% translate "Choose a barber" %}</h2>
+      <ul class="choices">
+        <li>
+          <a class="choice choice--any" href="{{ any_url }}">
+            <span class="choice__name">{% translate "Any barber" %}</span>
+            <span class="choice__meta">{% translate "The most free times" %}</span>
+          </a>
+        </li>
+        {% for choice in choices %}
+        <li>
+          <a class="choice" href="{{ choice.url }}">
+            <span class="choice__name">{{ choice.link.barber.display_name }}</span>
+            <span class="choice__meta">{% blocktranslate count minutes=choice.link.duration_min %}{{ minutes }} min{% plural %}{{ minutes }} min{% endblocktranslate %}</span>
+            <span class="choice__price">{% if sel.service.price_is_from %}{% blocktranslate with price=choice.link.price_pln|pln %}from {{ price }}{% endblocktranslate %}{% else %}{{ choice.link.price_pln|pln }}{% endif %}</span>
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+
+    {% elif step == "date" %}
+      <h2 class="booking__title">{% translate "Choose a day" %}</h2>
+      {% if not any_available %}<p class="booking__hint">{% translate "No free times in these days." %}{% if later_url %} {% translate "Try later dates." %}{% endif %}</p>{% endif %}
+      <ul class="days">
+        {% for item in days %}
+        <li>
+          {% if item.available %}
+          <a class="day" href="{{ item.url }}">
+            <span class="day__weekday">{{ item.day|date:"D" }}</span>
+            <span class="day__number">{{ item.day|date:"j" }}</span>
+            <span class="day__month">{{ item.day|date:"E" }}</span>
+          </a>
+          {% else %}
+          <span class="day day--off" aria-disabled="true">
+            <span class="day__weekday">{{ item.day|date:"D" }}</span>
+            <span class="day__number">{{ item.day|date:"j" }}</span>
+            <span class="day__month">{{ item.day|date:"E" }}</span>
+            <span class="visually-hidden">{% translate "no free times" %}</span>
+          </span>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ul>
+      <div class="pager">
+        {% if earlier_url %}<a class="button button--quiet" href="{{ earlier_url }}">{% translate "Earlier days" %}</a>{% endif %}
+        {% if later_url %}<a class="button button--quiet" href="{{ later_url }}">{% translate "Later days" %}</a>{% endif %}
+      </div>
+
+    {% elif step == "time" %}
+      <h2 class="booking__title">{% translate "Choose a time" %}</h2>
+      {% if times %}
+      <ul class="times">
+        {% for item in times %}
+        <li><a class="time" href="{{ item.url }}">{{ item.local|time:"H:i" }}</a></li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="booking__hint">{% translate "No free times left on this day." %} <a href="{{ sel.url }}">{% translate "Choose another day" %}</a></p>
+      {% endif %}
+
+    {% elif step == "details" %}
+      <h2 class="booking__title">{% translate "Your details" %}</h2>
+      <form class="form" method="post" action="{{ sel.url }}" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<div class="notice notice--error" role="alert">{{ form.non_field_errors }}</div>{% endif %}
+        {% include "booking/field.html" with field=form.first_name %}
+        {% include "booking/field.html" with field=form.phone %}
+        {% include "booking/field.html" with field=form.email %}
+        <div class="form__field form__field--check{% if form.consent.errors %} form__field--error{% endif %}">
+          <input type="checkbox" name="consent" id="{{ form.consent.id_for_label }}" required{% if form.consent.value %} checked{% endif %}{% if form.consent.errors %} aria-invalid="true" aria-describedby="consent-error"{% endif %}>
+          <label for="{{ form.consent.id_for_label }}">
+            {% url 'core:terms' as terms_url %}{% url 'core:privacy' as privacy_url %}
+            {% blocktranslate %}I accept the <a href="{{ terms_url }}" target="_blank">booking terms</a> and agree to the processing of my data to handle the booking, as described in the <a href="{{ privacy_url }}" target="_blank">privacy policy</a>.{% endblocktranslate %}
+          </label>
+          {% if form.consent.errors %}<p class="form__error" id="consent-error">{{ form.consent.errors.0 }}</p>{% endif %}
+        </div>
+        <div class="form__trap" aria-hidden="true">
+          <label for="{{ form.website.id_for_label }}">{% translate "Leave this field empty" %}</label>
+          {{ form.website }}
+        </div>
+        <button class="button" type="submit">{% translate "Send me the code" %}</button>
+        <p class="form__note">{% blocktranslate %}We will text a 6-digit code to this number. The time is held for you for {{ hold_min }} minutes.{% endblocktranslate %}</p>
+      </form>
+    {% endif %}
+  </div>
+
+  {% include "booking/summary.html" %}
+</div>
+{% endblock %}

@@ -5,8 +5,10 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 
+from django.conf import settings
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.module_loading import import_string
 
 from apps.catalog.models import Barber, BarberService, Service
 
@@ -20,8 +22,16 @@ BusyProvider = Callable[[Iterable[int], datetime, datetime], dict[int, list[slot
 
 
 def no_bookings(barber_ids, start, end) -> dict[int, list[slots.Interval]]:
-    """Default busy provider. Bookings arrive in stage 3, which passes its own provider."""
+    """A busy provider that sees no bookings (tests, previews)."""
     return {}
+
+
+def default_busy_provider() -> BusyProvider:
+    """``SCHEDULING_BUSY_PROVIDER``: by default the bookings app's confirmed bookings and holds.
+
+    Loaded by dotted path so this app does not import the bookings app, which imports it.
+    """
+    return import_string(settings.SCHEDULING_BUSY_PROVIDER)
 
 
 @dataclass
@@ -89,15 +99,16 @@ def available_slots(
     *,
     now: datetime | None = None,
     rules: BookingRules | None = None,
-    busy_provider: BusyProvider = no_bookings,
+    busy_provider: BusyProvider | None = None,
 ) -> dict[date, list[Slot]]:
     """Free slots per day for a service, with one barber or "any barber" (``barber=None``).
 
     Days outside the bookable window get no slots. With "any barber" each slot lists every
-    barber free at that time; choosing one is the booking's job (stage 3).
+    barber free at that time; ``bookings.services.free_barbers`` picks the least busy one.
     """
     rules = rules or BookingRules.from_settings()
     now = now or timezone.now()
+    busy_provider = busy_provider or default_busy_provider()
     today = timezone.localtime(now, rules.timezone).date()
     first_ok, last_ok = slots.bookable_days(today, rules.max_days_ahead)
     result: dict[date, list[Slot]] = {day: [] for day in days}

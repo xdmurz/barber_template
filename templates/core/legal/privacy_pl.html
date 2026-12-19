@@ -1,0 +1,44 @@
+{% extends "core/legal/base_legal.html" %}
+{% block title %}Polityka prywatności – {{ site.name }}{% endblock %}
+{% block legal %}
+<h1 class="section__title">Polityka prywatności</h1>
+
+<h2>Kto jest administratorem danych</h2>
+<p>Administratorem Twoich danych osobowych jest {{ site.name }}{% if site.street or site.city %}, {{ site.street }}{% if site.street %}, {% endif %}{{ site.postal_code }} {{ site.city }}{% endif %}.
+{% if site.email %}Kontakt w sprawach danych: <a href="mailto:{{ site.email }}">{{ site.email }}</a>{% if site.phone %}, tel. {{ site.phone }}{% endif %}.{% elif site.phone %}Kontakt w sprawach danych: tel. {{ site.phone }}.{% endif %}</p>
+
+<h2>Jakie dane zbieramy i po co</h2>
+<ul>
+  <li><strong>Rezerwacja wizyty:</strong> imię, numer telefonu, opcjonalnie adres e-mail, wybrana usługa, barber i termin. Podstawa: wykonanie umowy i działania przed jej zawarciem (art. 6 ust. 1 lit. b RODO).</li>
+  <li><strong>Potwierdzenie numeru telefonu kodem SMS</strong> i wiadomości o wizycie (potwierdzenie, odwołanie): te same dane, ta sama podstawa.</li>
+  <li><strong>Ochrona przed nadużyciami:</strong> skrót (hash) adresu IP, bez możliwości odczytania samego adresu, do limitów liczby rezerwacji i SMS. Podstawa: prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO).</li>
+  <li><strong>Dowód zgody</strong> na regulamin i przetwarzanie danych: data i wersja tekstu. Podstawa: art. 7 ust. 1 i art. 6 ust. 1 lit. c RODO.</li>
+</ul>
+<p>Nie zakładamy kont, nie prosimy o nazwisko, nie profilujemy i nie podejmujemy decyzji automatycznie.</p>
+
+<h2>Komu przekazujemy dane</h2>
+<p>Wyłącznie podmiotom, które pomagają nam świadczyć usługę, na podstawie umów powierzenia, z siedzibą lub serwerami w Unii Europejskiej:</p>
+<ul>
+  <li>operator bramki SMS (SMSAPI.pl): numer telefonu i treść SMS;</li>
+  <li>dostawca poczty e-mail: adres e-mail i treść wiadomości, jeśli go podasz;</li>
+  <li>dostawca serwera (hosting), na którym działa strona.</li>
+</ul>
+<p>Nie przekazujemy danych poza Europejski Obszar Gospodarczy i nie sprzedajemy ich.</p>
+
+<h2>Jak długo przechowujemy dane</h2>
+<ul>
+  <li>Niepotwierdzona rezerwacja (bez kodu SMS) jest usuwana po 24 godzinach.</li>
+  <li>Dane klienta są anonimizowane po {{ retention_months }} miesiącach od ostatniej wizyty.</li>
+  <li>Dowód zgody przechowujemy tak długo jak dane, których dotyczy.</li>
+</ul>
+
+<h2>Pliki cookie</h2>
+<p>Strona nie używa cookies analitycznych ani reklamowych i nie ładuje zasobów z zewnętrznych serwisów.
+Formularz rezerwacji zapisuje jedynie niezbędne cookie bezpieczeństwa (ochrona CSRF). Język wybierasz adresem strony (/pl/, /en/).
+Interaktywna mapa ładuje się od zewnętrznego dostawcy dopiero po kliknięciu.</p>
+
+<h2>Twoje prawa</h2>
+<p>Masz prawo dostępu do swoich danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz sprzeciwu wobec przetwarzania opartego na uzasadnionym interesie.
+Masz też prawo wnieść skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa, uodo.gov.pl).
+Podanie danych jest dobrowolne, ale bez imienia i numeru telefonu nie możemy przyjąć rezerwacji online.</p>
+{% endblock %}

@@ -26,9 +26,14 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "django.contrib.sitemaps",
+    "django.contrib.postgres",
     "apps.core",
     "apps.catalog",
     "apps.scheduling",
+    "apps.privacy",
+    "apps.notifications",
+    "apps.verification",
+    "apps.bookings",
 ]
 
 MIDDLEWARE = [
@@ -103,6 +108,54 @@ BOOKING_MAX_DAYS_AHEAD = env.int("BOOKING_MAX_DAYS_AHEAD", default=30)
 BOOKING_BUFFER_MIN = env.int("BOOKING_BUFFER_MIN", default=0)
 # Closed on Polish public holidays unless the shop enters its own hours for that date.
 BOOKING_CLOSED_ON_PUBLIC_HOLIDAYS = env.bool("BOOKING_CLOSED_ON_PUBLIC_HOLIDAYS", default=True)
+# Where slot calculation gets busy time from (confirmed bookings and unexpired holds).
+SCHEDULING_BUSY_PROVIDER = "apps.bookings.services.busy_intervals"
+# An unconfirmed booking holds its slot this long while the client enters the SMS code.
+BOOKING_HOLD_MIN = env.int("BOOKING_HOLD_MIN", default=10)
+# Clients can cancel online until this many minutes before the visit.
+BOOKING_CANCEL_NOTICE_MIN = env.int("BOOKING_CANCEL_NOTICE_MIN", default=120)
+# Online booking accepts only these country prefixes (SMS pumping protection).
+BOOKING_PHONE_PREFIXES = env.list("BOOKING_PHONE_PREFIXES", default=["+48"])
+# Abuse limits, counted from the database (no cache server needed).
+BOOKING_LIMIT_PER_IP_HOUR = env.int("BOOKING_LIMIT_PER_IP_HOUR", default=10)
+BOOKING_LIMIT_PER_IP_DAY = env.int("BOOKING_LIMIT_PER_IP_DAY", default=30)
+SMS_LIMIT_PER_PHONE_HOUR = env.int("SMS_LIMIT_PER_PHONE_HOUR", default=5)
+SMS_LIMIT_PER_PHONE_DAY = env.int("SMS_LIMIT_PER_PHONE_DAY", default=10)
+# Hard cap on all SMS sent per day: protects the SMS budget if everything else fails.
+SMS_DAILY_CAP = env.int("SMS_DAILY_CAP", default=300)
+# Reverse proxies in front of Django that append to X-Forwarded-For (0 = use REMOTE_ADDR).
+NUM_PROXIES = env.int("DJANGO_NUM_PROXIES", default=0)
+# Version of the privacy policy and terms the client agrees to; change it with the texts.
+LEGAL_TEXT_VERSION = env("LEGAL_TEXT_VERSION", default="2026-12-19")
+# Client data is anonymized this many months after the last visit (applied in stage 5).
+DATA_RETENTION_MONTHS = env.int("DATA_RETENTION_MONTHS", default=24)
+
+# Public address of the site, used in links sent by SMS and email (no trailing slash).
+SITE_URL = env("SITE_URL", default="http://localhost:8000")
+
+# --- SMS ----------------------------------------------------------------------
+# console: SMS printed to the log; outbox: stored and shown at /dev/outbox/ (staff only);
+# smsapi: sent through SMSAPI.pl. Codes are stored readable only by console/outbox.
+SMS_BACKEND = env("SMS_BACKEND", default="console")
+SMSAPI_TOKEN = env("SMSAPI_TOKEN", default="")
+SMSAPI_URL = env("SMSAPI_URL", default="https://api.smsapi.pl/sms.do")
+# Sender name registered in SMSAPI; empty = the provider's default sender.
+SMSAPI_SENDER = env("SMSAPI_SENDER", default="")
+# True: SMSAPI validates the request but sends nothing and charges nothing.
+SMSAPI_TEST = env.bool("SMSAPI_TEST", default=False)
+# Replace Polish letters (ą→a) so an SMS fits 160 characters instead of 70.
+SMS_ASCII_ONLY = env.bool("SMS_ASCII_ONLY", default=True)
+# check --deploy warns about console/outbox in production; True allows them (staging).
+SMS_ALLOW_FAKE_BACKEND = env.bool("SMS_ALLOW_FAKE_BACKEND", default=False)
+
+# --- Email --------------------------------------------------------------------
+# EMAIL_URL examples: smtp+tls://user:pass@smtp.example.eu:587, smtp://mailpit:1025,
+# consolemail:// (printed to the log).
+vars().update(env.email_url("EMAIL_URL", default="consolemail://"))
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="rezerwacje@localhost")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+# Who gets an email about new and cancelled bookings (comma separated; empty = nobody).
+BOOKING_NOTIFY_EMAILS = env.list("BOOKING_NOTIFY_EMAILS", default=[])
 
 # --- Static files -----------------------------------------------------------
 STATIC_URL = "static/"

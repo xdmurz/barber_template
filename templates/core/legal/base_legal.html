@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% comment %}
+  Template texts. The shop owner must review them (ideally with a lawyer) and fill in the
+  company details in the admin before going live. Change LEGAL_TEXT_VERSION after edits.
+{% endcomment %}
+{% block content %}
+<article class="section">
+  <div class="container legal">
+    {% block legal %}{% endblock %}
+    <p class="legal__version">{% translate "Version" %}: {{ text_version }}</p>
+  </div>
+</article>
+{% endblock %}

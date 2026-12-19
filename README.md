@@ -44,6 +44,38 @@ Working hours are edited on each barber's page in the admin; one-off changes (da
 different hours, breaks, shop holidays) under **Schedule exceptions**. Booking rules are set
 with the `BOOKING_*` variables in `.env.example`.
 
+## Online booking and checking SMS and email
+
+Clients book at `/pl/rezerwacja/` (English: `/en/booking/`): service → barber or "any" →
+day → time → first name and phone → 6-digit SMS code → confirmed. The SMS and email carry a
+link to the visit page, where the client can cancel and download a calendar file (`.ics`).
+
+Nothing is sent to real phones or inboxes in development:
+
+| What | Where to see it |
+|---|---|
+| SMS (`SMS_BACKEND=outbox` in Docker) | http://localhost:8000/dev/outbox/ (log in as staff), codes readable; also in the admin under **SMS messages** |
+| Email | Mailpit: http://localhost:8025/ (confirmation with `.ics`, cancellation, shop notification) |
+
+Check real providers before going live (with the real `.env` values):
+
+```bash
+docker compose exec web python manage.py send_test_sms +48500600700
+docker compose exec web python manage.py send_test_email you@example.pl
+```
+
+`SMS_BACKEND=smsapi` with `SMSAPI_TEST=True` makes SMSAPI check the request without sending
+or charging. With a real provider the code is masked (`••••••`) in the SMS log.
+
+Unconfirmed bookings hold their time for `BOOKING_HOLD_MIN` (10) minutes. Release holds and
+delete day-old unconfirmed bookings with `python manage.py expire_holds` (cron in production,
+every 5 minutes). Abuse limits (`BOOKING_LIMIT_*`, `SMS_LIMIT_*`, `SMS_DAILY_CAP`) and the
+accepted country prefixes (`BOOKING_PHONE_PREFIXES`, default `+48`) are in `.env.example`.
+
+Legal pages: `/pl/polityka-prywatnosci/` and `/pl/regulamin/` (templates in
+`templates/core/legal/`). They are templates: review them before going live and change
+`LEGAL_TEXT_VERSION` when you edit them.
+
 ## Running tests
 
 Run them in the container (no GNU gettext needed on the host):
@@ -54,6 +86,22 @@ docker compose exec web sh -c "python manage.py compilemessages --ignore=.venv &
 ```
 
 The full list of checks every stage must pass is in [docs/PROGRESS.md](docs/PROGRESS.md).
+
+### End-to-end browser test
+
+`tests/e2e/` drives a real browser through the running site: book, read the code on the
+outbox page, confirm, cancel; and checks that the map loads only after a click. It needs a
+staff account and `SMS_BACKEND=outbox` on the site under test:
+
+```bash
+docker compose exec web python manage.py createsuperuser   # once
+E2E_BASE_URL=http://localhost:8000 E2E_STAFF_USER=<user> E2E_STAFF_PASSWORD=<password> \
+  E2E_BROWSER_CHANNEL=msedge \
+  uv run --group e2e pytest tests/e2e -o addopts="" -p no:django --confcutdir=tests/e2e
+```
+
+`E2E_BROWSER_CHANNEL` uses an installed Edge (`msedge`) or Chrome (`chrome`); without it run
+`uv run --group e2e playwright install chromium` first.
 
 ## Translations
 

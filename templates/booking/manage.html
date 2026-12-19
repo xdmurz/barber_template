@@ -1,0 +1,47 @@
+{% extends "booking/base_booking.html" %}
+{% load i18n formatting %}
+{% block title %}{% translate "Your visit" %} – {{ site.name }}{% endblock %}
+{% block heading %}{% translate "Your visit" %}{% endblock %}
+{% block booking %}
+<div class="booking__grid">
+  <div class="booking__main">
+    {% if notice == "confirmed" %}
+      <div class="notice notice--ok" role="status">{% translate "Booking confirmed. We have sent the details by SMS. Keep this page's link to cancel if needed." %}</div>
+    {% elif notice == "cancelled" %}
+      <div class="notice notice--ok" role="status">{% translate "Your booking has been cancelled." %}</div>
+    {% elif notice == "not_cancellable" %}
+      <div class="notice notice--error" role="alert">{% translate "This booking can no longer be cancelled online." %}{% if site.phone %} {% translate "Call us:" %} <a href="tel:{{ site.phone }}">{{ site.phone|phone_display }}</a>{% endif %}</div>
+    {% endif %}
+
+    {% if booking.status == "confirmed" %}
+      <p class="booking__lead">{% blocktranslate with name=booking.client.first_name %}See you soon, {{ name }}!{% endblocktranslate %}</p>
+      <p><a class="button button--quiet" href="{{ ics_url }}">{% translate "Add to calendar" %}</a></p>
+      {% if can_cancel %}
+      <form class="form form--cancel" method="post">
+        {% csrf_token %}
+        <p class="form__note">{% blocktranslate with until=cancel_deadline|date:"j E" time=cancel_deadline|time:"H:i" %}You can cancel online until {{ until }}, {{ time }}.{% endblocktranslate %}</p>
+        <button class="button button--danger" type="submit">{% translate "Cancel the booking" %}</button>
+      </form>
+      {% else %}
+      <p class="form__note">{% translate "Online cancellation is no longer possible for this visit." %}{% if site.phone %} {% translate "Call us:" %} <a href="tel:{{ site.phone }}">{{ site.phone|phone_display }}</a>{% endif %}</p>
+      {% endif %}
+    {% elif booking.status == "cancelled" %}
+      {% if notice != "cancelled" %}<p>{% translate "This booking was cancelled." %}</p>{% endif %}
+      <p><a class="button" href="{% url 'bookings:start' %}">{% translate "Book another visit" %}</a></p>
+    {% else %}
+      <p>{{ booking.get_status_display|capfirst }}</p>
+    {% endif %}
+  </div>
+  <aside class="ticket" aria-labelledby="ticket-title">
+    <h2 id="ticket-title" class="ticket__title">{{ site.name }}</h2>
+    <dl class="ticket__rows">
+      <div class="ticket__row"><dt>{% translate "Service" %}</dt><dd>{{ booking.service.name }}</dd></div>
+      <div class="ticket__row"><dt>{% translate "Barber" %}</dt><dd>{{ booking.barber.display_name }}</dd></div>
+      <div class="ticket__row"><dt>{% translate "When" %}</dt><dd>{{ local_start|date:"l, j E" }}, {{ local_start|time:"H:i" }}–{{ local_end|time:"H:i" }}</dd></div>
+      {% if site.street or site.city %}<div class="ticket__row"><dt>{% translate "Where" %}</dt><dd>{{ site.street }}{% if site.street %}, {% endif %}{{ site.city }}</dd></div>{% endif %}
+      <div class="ticket__row"><dt>{% translate "Phone" %}</dt><dd>{{ masked_phone }}</dd></div>
+    </dl>
+    <p class="ticket__price">{% if booking.price_is_from %}{% blocktranslate with price=booking.price_pln|pln %}from {{ price }}{% endblocktranslate %}{% else %}{{ booking.price_pln|pln }}{% endif %}<span>{% translate "paid in the shop" %}</span></p>
+  </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "core/legal/base_legal.html" %}
+{% block title %}Booking terms – {{ site.name }}{% endblock %}
+{% block legal %}
+<h1 class="section__title">Online booking terms</h1>
+<p class="legal__note">This is a translation for convenience; the Polish version is binding.</p>
+<ol class="legal__list">
+  <li>You book online on the {{ site.name }} website without creating an account. The service is provided by {{ site.name }}{% if site.city %}, {{ site.street }}{% if site.street %}, {% endif %}{{ site.postal_code }} {{ site.city }}{% endif %}.</li>
+  <li>To book, choose a service, a barber (or "any barber"), a day and a time, then enter your first name and mobile number. Email is optional.</li>
+  <li>You confirm the booking with a code sent by SMS. The time is held for you for {{ hold_min }} minutes; without the code the booking expires and the time becomes free again.</li>
+  <li>After confirmation you receive an SMS (and an email, if you gave one) with a link to your visit page, where you can cancel it.</li>
+  <li>You can cancel online up to {% if cancel_notice_hours %}{{ cancel_notice_hours }} h{% else %}{{ cancel_notice_min }} min{% endif %} before the visit. After that, please cancel by phone{% if site.phone %}: {{ site.phone }}{% endif %}.</li>
+  <li>You pay in the shop after the service. The website takes no payments or deposits. "From" prices may depend on hair length and type.</li>
+  <li>Please be on time. If you are very late we may shorten the service or offer another time.</li>
+  <li>We process personal data as described in the <a href="{% url 'core:privacy' %}">privacy policy</a>.</li>
+  <li>Send complaints about bookings{% if site.email %} to <a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}{% if site.phone %} or by phone{% endif %}; we reply within 14 days.</li>
+</ol>
+{% endblock %}

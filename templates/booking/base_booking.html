@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% block head %}
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="{% static 'css/booking.css' %}">
+{% endblock %}
+{% block content %}
+<section class="section booking" aria-labelledby="booking-title">
+  <div class="container">
+    <h1 id="booking-title" class="booking__heading">{% block heading %}{% translate "Book a visit" %}{% endblock %}</h1>
+    {% block booking %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

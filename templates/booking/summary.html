@@ -1,0 +1,24 @@
+{% load i18n formatting %}
+<aside class="ticket{% if summary %} ticket--filled{% endif %}" aria-labelledby="ticket-title">
+  <h2 id="ticket-title" class="ticket__title">{% translate "Your visit" %}</h2>
+  {% if summary %}
+  <dl class="ticket__rows">
+    {% for row in summary %}
+    <div class="ticket__row">
+      <dt>{% if row.key == "service" %}{% translate "Service" %}{% elif row.key == "barber" %}{% translate "Barber" %}{% elif row.key == "date" %}{% translate "Day" %}{% else %}{% translate "Time" %}{% endif %}</dt>
+      <dd>
+        {% if row.key == "date" %}{{ row.value|date:"l, j E" }}{% elif row.key == "time" %}{{ row.value|time:"H:i" }}{% elif row.value %}{{ row.value }}{% else %}{% translate "Any barber" %}{% endif %}
+        <a class="ticket__change" href="{{ row.change }}">{% translate "change" %}<span class="visually-hidden">: {% if row.key == "service" %}{% translate "Service" %}{% elif row.key == "barber" %}{% translate "Barber" %}{% elif row.key == "date" %}{% translate "Day" %}{% else %}{% translate "Time" %}{% endif %}</span></a>
+      </dd>
+    </div>
+    {% endfor %}
+  </dl>
+  {% if sel.price_link %}
+  <p class="ticket__price">{% if sel.service.price_is_from %}{% blocktranslate with price=sel.price_link.price_pln|pln %}from {{ price }}{% endblocktranslate %}{% else %}{{ sel.price_link.price_pln|pln }}{% endif %}<span>{% translate "paid in the shop" %}</span></p>
+  {% elif sel.service %}
+  <p class="ticket__price">{% if sel.service.price_is_from %}{% blocktranslate with price=sel.service.price_pln|pln %}from {{ price }}{% endblocktranslate %}{% else %}{{ sel.service.price_pln|pln }}{% endif %}<span>{% translate "paid in the shop" %}</span></p>
+  {% endif %}
+  {% else %}
+  <p class="ticket__empty">{% translate "Pick a service to start. No account needed: you confirm with a code sent by SMS." %}</p>
+  {% endif %}
+</aside>

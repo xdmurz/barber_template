@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}SMS outbox (dev){% endblock %}
+{% block head %}<meta name="robots" content="noindex, nofollow"><link rel="stylesheet" href="{% static 'css/booking.css' %}">{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container outbox">
+    <h1 class="booking__heading">SMS outbox</h1>
+    <p>Development only (<code>SMS_BACKEND=outbox</code>): nothing here was sent to a phone. Emails: Mailpit at <a href="http://localhost:8025/">localhost:8025</a>.</p>
+    {% if sms_messages %}
+    <table class="outbox__table">
+      <thead><tr><th scope="col">Time</th><th scope="col">To</th><th scope="col">Kind</th><th scope="col">Status</th><th scope="col">Text</th></tr></thead>
+      <tbody>
+        {% for m in sms_messages %}
+        <tr>
+          <td>{{ m.created_at|date:"Y-m-d H:i:s" }}</td>
+          <td>{{ m.phone }}</td>
+          <td>{{ m.get_kind_display }}</td>
+          <td>{{ m.get_status_display }}</td>
+          <td class="outbox__body">{{ m.body }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>No messages yet. Make a booking at <a href="{% url 'bookings:start' %}">{% url 'bookings:start' %}</a>.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

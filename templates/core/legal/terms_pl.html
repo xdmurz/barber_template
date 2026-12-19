@@ -1,0 +1,16 @@
+{% extends "core/legal/base_legal.html" %}
+{% block title %}Regulamin rezerwacji – {{ site.name }}{% endblock %}
+{% block legal %}
+<h1 class="section__title">Regulamin rezerwacji online</h1>
+<ol class="legal__list">
+  <li>Rezerwacji online dokonujesz w serwisie {{ site.name }} bez zakładania konta. Usługę wykonuje {{ site.name }}{% if site.city %}, {{ site.street }}{% if site.street %}, {% endif %}{{ site.postal_code }} {{ site.city }}{% endif %}.</li>
+  <li>Aby zarezerwować wizytę, wybierz usługę, barbera (lub „dowolny”), dzień i godzinę, a następnie podaj imię i numer telefonu komórkowego. Adres e-mail jest opcjonalny.</li>
+  <li>Rezerwację potwierdzasz kodem z SMS. Termin czeka na Ciebie {{ hold_min }} minut; bez wpisania kodu rezerwacja wygasa, a termin wraca do puli.</li>
+  <li>Po potwierdzeniu otrzymasz SMS (i e-mail, jeśli go podasz) z linkiem do strony wizyty, na której możesz ją odwołać.</li>
+  <li>Wizytę możesz odwołać online najpóźniej {% if cancel_notice_hours %}{{ cancel_notice_hours }} godz.{% else %}{{ cancel_notice_min }} min{% endif %} przed jej rozpoczęciem. Później odwołaj ją telefonicznie{% if site.phone %}: {{ site.phone }}{% endif %}.</li>
+  <li>Płatność odbywa się w salonie po wykonaniu usługi. Serwis nie pobiera opłat ani zaliczek. Ceny „od” mogą zależeć od długości i rodzaju włosów.</li>
+  <li>Prosimy o punktualność. W razie dużego spóźnienia możemy skrócić usługę lub zaproponować inny termin.</li>
+  <li>Dane osobowe przetwarzamy zgodnie z <a href="{% url 'core:privacy' %}">polityką prywatności</a>.</li>
+  <li>Reklamacje dotyczące rezerwacji zgłoś{% if site.email %} na adres <a href="mailto:{{ site.email }}">{{ site.email }}</a>{% endif %}{% if site.phone %} lub telefonicznie{% endif %}; odpowiemy w ciągu 14 dni.</li>
+</ol>
+{% endblock %}

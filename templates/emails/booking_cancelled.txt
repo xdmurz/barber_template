@@ -1,0 +1,9 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with name=booking.client.first_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% blocktranslate with service=booking.service.name %}your booking for {{ service }} on {{ when }} has been cancelled.{% endblocktranslate %}
+
+{% translate "We hope to see you another time." %}
+
+{{ site.name }}{% if site.phone %}
+{{ site.phone }}{% endif %}
+{% endautoescape %}

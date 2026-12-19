@@ -20,6 +20,11 @@ dev = [
     "pytest-cov>=6.0",
     "ruff>=0.11",
 ]
+# Browser test against a running site (tests/e2e); not installed by default.
+e2e = [
+    "pytest>=8.3",
+    "playwright>=1.49",
+]
 
 [tool.uv]
 package = false
@@ -28,7 +33,8 @@ package = false
 # --ds wins over a DJANGO_SETTINGS_MODULE env var (set in Docker and .env).
 python_files = ["test_*.py"]
 testpaths = ["tests", "apps"]
-addopts = "-ra --strict-markers --ds=config.settings.test"
+addopts = "-ra --strict-markers --ds=config.settings.test -m 'not e2e'"
+markers = ["e2e: browser test against a running site (needs E2E_BASE_URL)"]
 
 [tool.ruff]
 line-length = 100
@@ -43,7 +49,8 @@ ignore = ["RUF012"]
 allowed-confusables = ["–", "\u00a0"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+# Tests use fake credentials and codes on purpose.
+"tests/**" = ["S101", "S105", "S106"]
 "**/tests/**" = ["S101"]
 
 [tool.ruff.lint.isort]

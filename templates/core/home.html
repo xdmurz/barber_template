@@ -17,6 +17,7 @@
   {% if barbers %}<a href="#team">{% translate "Barbers" %}</a>{% endif %}
   {% if gallery %}<a href="#gallery">{% translate "Gallery" %}</a>{% endif %}
   {% if site.has_contact_details or weekly_hours %}<a href="#contact">{% translate "Find us" %}</a>{% endif %}
+  {% if can_book %}<a href="{% url 'bookings:start' %}">{% translate "Book online" %}</a>{% endif %}
 </nav>
 {% endblock %}
 
@@ -27,8 +28,9 @@
       <h1 id="shop-name" class="sign__name">{{ site.name }}</h1>
       <p class="sign__tagline">{% if site.tagline %}{{ site.tagline }}{% else %}{% translate "Book your haircut online in a few clicks." %}{% endif %}</p>
       <div class="sign__actions">
-        {% if site.phone %}<a class="button" href="tel:{{ site.phone }}">{% translate "Call to book" %}</a>{% endif %}
-        {% if services %}<a class="button button--quiet" href="#services">{% translate "See prices" %}</a>{% endif %}
+        {% if can_book %}<a class="button" href="{% url 'bookings:start' %}">{% translate "Book online" %}</a>{% endif %}
+        {% if site.phone %}<a class="button{% if can_book %} button--quiet{% endif %}" href="tel:{{ site.phone }}">{% translate "Call to book" %}</a>{% endif %}
+        {% if services and not can_book %}<a class="button button--quiet" href="#services">{% translate "See prices" %}</a>{% endif %}
       </div>
     </div>
     <figure class="sign__mirror{% if not site.hero_image %} tiles{% endif %}">

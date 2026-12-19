@@ -1,0 +1,18 @@
+{% load i18n formatting %}{% autoescape off %}{% blocktranslate with name=booking.client.first_name %}Hello {{ name }},{% endblocktranslate %}
+
+{% translate "your booking is confirmed:" %}
+
+{% translate "Service" %}: {{ booking.service.name }}
+{% translate "Barber" %}: {{ booking.barber.display_name }}
+{% translate "When" %}: {{ when }}
+{% if site.street or site.city %}{% translate "Where" %}: {{ site.street }}{% if site.street %}, {% endif %}{{ site.postal_code }} {{ site.city }}
+{% endif %}{% translate "Price" %}: {% if booking.price_is_from %}{% blocktranslate with price=booking.price_pln|pln %}from {{ price }}{% endblocktranslate %}{% else %}{{ booking.price_pln|pln }}{% endif %} ({% translate "paid in the shop" %})
+
+{% translate "Details and cancellation:" %}
+{{ manage_url }}
+
+{% translate "The attached file adds the visit to your calendar." %}
+
+{{ site.name }}{% if site.phone %}
+{{ site.phone }}{% endif %}
+{% endautoescape %}

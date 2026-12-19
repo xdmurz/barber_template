@@ -73,17 +73,24 @@ BarberService     barber, service, [duration/price override]
 WorkingHours      barber, weekday, start, end
 ScheduleException barber, date, start?, end?, kind (day_off | custom_hours | break)
 Client            first_name, phone (E.164), email?, language, created_at, last_visit_at
-Booking           client, barber, service, starts_at, ends_at (UTC), language,
-                  status (pending_verification | confirmed | cancelled | completed | no_show),
-                  hold_expires_at, manage_token_hash, created_at
-PhoneVerification booking, phone, code_hash, attempts, sent_count, expires_at, verified_at
-Consent           client, kind (booking | marketing), text_version, given_at, withdrawn_at
-AccessLog         who opened which personal data, and when
+Booking           public_id (UUID), client, barber, service, starts_at, ends_at,
+                  blocked_until (= ends_at + buffer) (UTC), duration/price snapshot, language,
+                  status (pending_verification | confirmed | cancelled | completed | no_show
+                  | expired), hold_expires_at, manage_token_hash, ip_hash, created_at,
+                  confirmed_at, cancelled_at
+PhoneVerification booking, phone, code_hash, attempts, sent_count, last_sent_at, expires_at,
+                  verified_at, first_name, email (form details, applied after verification)
+Consent           client, booking, kind (booking | marketing), text_version, given_at,
+                  withdrawn_at
+SmsMessage        phone, body (code masked for real providers), kind, status, backend,
+                  provider_id, error, booking, ip_hash, created_at
+AccessLog         who opened which personal data, and when (stage 4)
 ```
 
-**No double booking:** a PostgreSQL `ExclusionConstraint` forbids overlapping
-`[starts_at, ends_at)` ranges for the same barber among bookings in status
-`pending_verification` or `confirmed`.
+**No double booking:** a PostgreSQL `ExclusionConstraint` (extension `btree_gist`) forbids
+overlapping `[starts_at, blocked_until)` ranges for the same barber among bookings in status
+`pending_verification` or `confirmed`. Because each range includes the buffer after the
+visit, the database also enforces the buffer.
 
 **Time:** all datetimes are stored in UTC and displayed in `Europe/Warsaw`. Slot math must
 handle DST transitions.
@@ -157,8 +164,50 @@ slots of all barbers are merged and the booking goes to the least busy barber.
 3. The server creates a `Booking` in `pending_verification`; the slot is **held for 10 minutes**.
 4. An SMS with a 6-digit code is sent.
 5. Correct code → `confirmed`; the client gets SMS and email (with `.ics` and a cancel link);
-   the barber and owner are notified. Wrong code → retry within the attempt limit.
-6. No code within 10 minutes → `expire_holds` releases the slot.
+   the shop is notified by email (`BOOKING_NOTIFY_EMAILS`; per-barber notifications come
+   with staff accounts in stage 4). Wrong code → retry within the attempt limit.
+6. No code within 10 minutes → the booking becomes `expired` and the slot is free (checked
+   on every new booking for that barber, and by the `expire_holds` command).
+
+### Implementation (stage 3)
+
+- Apps: `bookings` (Client, Booking, wizard, manage page, lifecycle in `services.py`,
+  messages in `notify.py`), `verification` (PhoneVerification, `codes.py`),
+  `notifications` (SmsMessage, SMS backends, `.ics`, dev outbox, test-send commands),
+  `privacy` (Consent). Phone handling is shared in `core/phone.py`.
+- **Wizard without JavaScript:** each step is a plain link; the choice so far travels in the
+  query string (`service`, `barber`, `date`, `at` with UTC offset), so no session is needed.
+  Only the contact form and the code/manage forms set the CSRF cookie (strictly necessary).
+  URLs are translated: `/pl/rezerwacja/…`, `/en/booking/…`.
+- **Creating a hold** re-checks the time with the same slot calculation, expires stale
+  holds of the candidate barbers, then inserts inside a savepoint; an exclusion violation
+  means someone was faster (409 "taken"). For "any barber" the least busy free barber that
+  day is tried first, then the next one.
+- Slot calculation now gets busy time from bookings (`SCHEDULING_BUSY_PROVIDER` =
+  `apps.bookings.services.busy_intervals`): confirmed bookings and unexpired holds.
+- **Client data only after verification:** the form never changes an existing client. The
+  submitted first name and email wait on `PhoneVerification` and are applied when the code
+  is right, so someone typing another person's phone cannot redirect their messages.
+- **Code:** 6 digits from `secrets`, stored as HMAC-SHA256 (keyed with `SECRET_KEY`, salted
+  with the booking UUID), compared with `hmac.compare_digest`, row-locked while checked.
+  Five wrong codes expire the booking. If the first SMS cannot be sent the hold is released.
+- **Manage link:** `/pl/rezerwacja/wizyta/<token>/`, 256-bit random token, only its SHA-256
+  stored; in the SMS log the link is masked like the code (except with the development
+  backends console/outbox, whose purpose is to show it). Online cancellation until `BOOKING_CANCEL_NOTICE_MIN` (120) minutes before.
+  Booking pages send `X-Robots-Tag: noindex` and `no-store`; the site-wide
+  `Referrer-Policy: same-origin` keeps the token from other sites (`no-referrer` would make
+  browsers send `Origin: null`, which fails Django's CSRF check).
+- **Limits** are counted from the database (no cache server): codes per phone per hour/day,
+  bookings per IP hash per hour/day, and a global daily SMS cap. The client IP is
+  `REMOTE_ADDR`, or the address added by our own proxy when `DJANGO_NUM_PROXIES` is set.
+- **Messages** use the booking's language. Polish letters are transliterated in SMS
+  (`SMS_ASCII_ONLY`) so a message fits 160 characters. A failed confirmation or
+  cancellation message never undoes the booking; it stays in the SMS log as failed.
+- **Housekeeping:** `expire_holds` deletes unconfirmed bookings older than a day, with their
+  consents and clients who have no other bookings. The SMS log stays (rate limits); its
+  retention comes with `apply_retention` in stage 5.
+- `check --deploy` warns when SMS go to console/outbox (unless `SMS_ALLOW_FAKE_BACKEND`),
+  when email is not really sent, and when `SITE_URL` is not HTTPS.
 
 **OTP and SMS budget protection:**
 - the code lives 5 minutes; only its hash is stored; comparison is constant-time;
@@ -174,7 +223,9 @@ locally and on a staging server, without guessing:
 - **Pluggable SMS backend** (`SMS_BACKEND` in `.env`), like Django's email backends:
   - `console`: prints the SMS to the log;
   - `outbox`: stores sent SMS in the database and shows them on a dev-only page
-    (`/dev/outbox/`, staff only, disabled in production), with the code readable there;
+    (`/dev/outbox/`, staff only, 404 unless `SMS_BACKEND=outbox`; production refuses it in
+    `check --deploy` unless `SMS_ALLOW_FAKE_BACKEND` is set for a staging server), with the
+    code readable there;
   - `smsapi`: real sending through SMSAPI.pl, with its `test` flag available for a dry run;
 - **Email in development** goes to Mailpit (a local container with a web inbox at
   `localhost:8025`), so emails and `.ics` attachments can be opened and checked;
@@ -190,7 +241,8 @@ Delivered in stage 3 (SMS, email) and stage 5 (reminders, delivery reports).
 ## Privacy by design and by default
 
 By default:
-- only strictly necessary cookies (session, CSRF), so no cookie banner; public pages set none;
+- only strictly necessary cookies (session, CSRF), so no cookie banner; public pages set none
+  (the booking forms set only the CSRF cookie);
 - language is chosen by URL prefix (`/pl/`, `/en/`), not by cookie;
 - zero third-party requests: local fonts, a static map image (interactive map only on click),
   social networks as plain links;

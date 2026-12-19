@@ -1,0 +1,57 @@
+{% extends "booking/base_booking.html" %}
+{% load i18n %}
+{% block title %}{% translate "Enter the SMS code" %} – {{ site.name }}{% endblock %}
+{% block heading %}{% translate "Confirm with the SMS code" %}{% endblock %}
+{% block booking %}
+<div class="booking__grid">
+  <div class="booking__main">
+    {% if booking.status == "pending_verification" %}
+      {% if notice %}
+      <div class="notice{% if notice == 'resent' %} notice--ok{% else %} notice--error{% endif %}" role="{% if notice == 'resent' %}status{% else %}alert{% endif %}">
+        {% if notice == "resent" %}{% blocktranslate %}A new code was sent to {{ masked_phone }}.{% endblocktranslate %}
+        {% elif notice == "wrong" %}{% blocktranslate count n=attempts_left %}Wrong code. {{ n }} attempt left.{% plural %}Wrong code. {{ n }} attempts left.{% endblocktranslate %}
+        {% elif notice == "code_expired" %}{% translate "This code has expired. Ask for a new one below." %}
+        {% elif notice == "resend_not_allowed" %}{% translate "A new code cannot be sent yet." %}
+        {% elif notice == "rate_limited" %}{% translate "Too many SMS to this number. Try again later or call us." %}
+        {% elif notice == "sms_failed" %}{% translate "We could not send the SMS. Try again in a moment." %}
+        {% endif %}
+      </div>
+      {% endif %}
+      <p>{% blocktranslate %}We have sent a 6-digit code to {{ masked_phone }}.{% endblocktranslate %}
+        {% if hold_until %}{% blocktranslate with until=hold_until|time:"H:i" %}The time is held for you until {{ until }}.{% endblocktranslate %}{% endif %}</p>
+      <form class="form form--code" method="post" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="action" value="verify">
+        {% include "booking/field.html" with field=form.code %}
+        <button class="button" type="submit">{% translate "Confirm booking" %}</button>
+      </form>
+      <form class="form form--resend" method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="resend">
+        {% if can_resend %}
+          <button class="button button--quiet" type="submit">{% translate "Send a new code" %}</button>
+        {% elif resend_wait > 0 %}
+          <p class="form__note">{% blocktranslate count s=resend_wait %}You can ask for a new code in {{ s }} second.{% plural %}You can ask for a new code in {{ s }} seconds.{% endblocktranslate %} <button class="button button--quiet" type="submit">{% translate "Send a new code" %}</button></p>
+        {% else %}
+          <p class="form__note">{% translate "No more codes can be sent for this booking." %}</p>
+        {% endif %}
+      </form>
+    {% elif booking.status == "confirmed" %}
+      <div class="notice notice--ok" role="status">{% translate "This booking is already confirmed. The link to manage it was sent to you by SMS." %}</div>
+    {% else %}
+      <div class="notice notice--error" role="alert">
+        {% if notice == "locked" %}{% translate "Too many wrong codes. The time has been released." %}{% else %}{% translate "The time to enter the code has run out and the time has been released." %}{% endif %}
+      </div>
+      <p><a class="button" href="{{ restart_url }}">{% translate "Book again" %}</a></p>
+    {% endif %}
+  </div>
+  <aside class="ticket" aria-labelledby="ticket-title">
+    <h2 id="ticket-title" class="ticket__title">{% translate "Your visit" %}</h2>
+    <dl class="ticket__rows">
+      <div class="ticket__row"><dt>{% translate "Service" %}</dt><dd>{{ booking.service.name }}</dd></div>
+      <div class="ticket__row"><dt>{% translate "Barber" %}</dt><dd>{{ booking.barber.display_name }}</dd></div>
+      <div class="ticket__row"><dt>{% translate "When" %}</dt><dd>{{ local_start|date:"l, j E" }}, {{ local_start|time:"H:i" }}</dd></div>
+    </dl>
+  </aside>
+</div>
+{% endblock %}

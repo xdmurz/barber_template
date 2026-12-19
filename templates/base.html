@@ -43,6 +43,10 @@
     <div class="container site-footer__inner">
       <p>&copy; {% now "Y" %} {{ site.name }}</p>
       {% if site.city %}<p>{{ site.street }}{% if site.street %}, {% endif %}{{ site.city }}</p>{% endif %}
+      <ul class="site-footer__links">
+        <li><a href="{% url 'core:privacy' %}">{% translate "Privacy policy" %}</a></li>
+        <li><a href="{% url 'core:terms' %}">{% translate "Booking terms" %}</a></li>
+      </ul>
     </div>
   </footer>
   {% block scripts %}{% endblock %}

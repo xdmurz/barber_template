@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: barber_template\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 12:13+0100\n"
+"POT-Creation-Date: 2026-12-19 13:03+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,13 +11,236 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
 "|| n%100>=20) ? 1 : 2);\n"
 
+#: apps/bookings/admin.py:29 apps/bookings/models.py:24 apps/core/models.py:58
+#: apps/notifications/admin.py:23 apps/notifications/models.py:26
+#: apps/verification/models.py:14
+msgid "phone"
+msgstr "telefon"
+
+#: apps/bookings/admin.py:63 apps/bookings/models.py:79
+msgid "starts at"
+msgstr "początek"
+
+#: apps/bookings/apps.py:8
+msgid "Bookings"
+msgstr "Rezerwacje"
+
+#: apps/bookings/forms.py:16
+msgid "First name"
+msgstr "Imię"
+
+#: apps/bookings/forms.py:21
+msgid "Mobile phone"
+msgstr "Telefon komórkowy"
+
+#: apps/bookings/forms.py:23
+msgid "We will text you a code to confirm the booking."
+msgstr "Wyślemy SMS z kodem potwierdzającym rezerwację."
+
+#: apps/bookings/forms.py:27
+msgid "Email (optional)"
+msgstr "E-mail (opcjonalnie)"
+
+#: apps/bookings/forms.py:30
+msgid "For a confirmation with a calendar file."
+msgstr "Do potwierdzenia z plikiem kalendarza."
+
+#: apps/bookings/forms.py:35
+msgid "Accept the terms and privacy policy to book."
+msgstr "Aby zarezerwować, zaakceptuj regulamin i politykę prywatności."
+
+#: apps/bookings/forms.py:46
+msgid "Enter your first name using letters only."
+msgstr "Wpisz imię, używając tylko liter."
+
+#: apps/bookings/forms.py:54
+msgid "Leave this field empty."
+msgstr "Zostaw to pole puste."
+
+#: apps/bookings/forms.py:60
+msgid "Code from the SMS"
+msgstr "Kod z SMS"
+
+#: apps/bookings/forms.py:76
+#, python-format
+msgid "The code has %(n)s digits."
+msgstr "Kod ma %(n)s cyfr."
+
+#: apps/bookings/models.py:23 apps/verification/models.py:22
+msgid "first name"
+msgstr "imię"
+
+#: apps/bookings/models.py:25 apps/core/models.py:59
+#: apps/verification/models.py:23
+msgid "email"
+msgstr "e-mail"
+
+#: apps/bookings/models.py:27 apps/bookings/models.py:87
+msgid "language"
+msgstr "język"
+
+#: apps/bookings/models.py:29 apps/bookings/models.py:96
+#: apps/notifications/models.py:44
+msgid "created at"
+msgstr "utworzono"
+
+#: apps/bookings/models.py:30
+msgid "last visit"
+msgstr "ostatnia wizyta"
+
+#: apps/bookings/models.py:34 apps/bookings/models.py:65
+#: apps/privacy/models.py:17
+msgid "client"
+msgstr "klient"
+
+#: apps/bookings/models.py:35
+msgid "clients"
+msgstr "klienci"
+
+#: apps/bookings/models.py:53
+msgid "awaiting SMS code"
+msgstr "czeka na kod SMS"
+
+#: apps/bookings/models.py:54
+msgid "confirmed"
+msgstr "potwierdzona"
+
+#: apps/bookings/models.py:55
+msgid "cancelled"
+msgstr "odwołana"
+
+#: apps/bookings/models.py:56
+msgid "completed"
+msgstr "zrealizowana"
+
+#: apps/bookings/models.py:57
+msgid "no-show"
+msgstr "nieobecność"
+
+#: apps/bookings/models.py:58
+msgid "expired (no code entered)"
+msgstr "wygasła (bez kodu)"
+
+#: apps/bookings/models.py:71 apps/catalog/models.py:89
+#: apps/catalog/models.py:99 apps/scheduling/models.py:32
+#: apps/scheduling/models.py:87
+msgid "barber"
+msgstr "barber"
+
+#: apps/bookings/models.py:77 apps/catalog/models.py:44
+#: apps/catalog/models.py:100
+msgid "service"
+msgstr "usługa"
+
+#: apps/bookings/models.py:80
+msgid "ends at"
+msgstr "koniec"
+
+#: apps/bookings/models.py:82
+msgid "blocked until"
+msgstr "zablokowane do"
+
+#: apps/bookings/models.py:84 apps/catalog/models.py:26
+msgid "duration (minutes)"
+msgstr "czas trwania (minuty)"
+
+#: apps/bookings/models.py:85 apps/catalog/models.py:29
+msgid "price (PLN)"
+msgstr "cena (zł)"
+
+#: apps/bookings/models.py:86 apps/catalog/models.py:32
+msgid "price “from”"
+msgstr "cena „od”"
+
+#: apps/bookings/models.py:89 apps/notifications/models.py:30
+msgid "status"
+msgstr "status"
+
+#: apps/bookings/models.py:91
+msgid "hold expires at"
+msgstr "termin trzymany do"
+
+#: apps/bookings/models.py:95 apps/notifications/models.py:43
+msgid "IP hash"
+msgstr "skrót IP"
+
+#: apps/bookings/models.py:97
+msgid "confirmed at"
+msgstr "potwierdzono"
+
+#: apps/bookings/models.py:98
+msgid "cancelled at"
+msgstr "odwołano"
+
+#: apps/bookings/models.py:104 apps/notifications/models.py:41
+#: apps/privacy/models.py:25 apps/verification/models.py:12
+msgid "booking"
+msgstr "rezerwacja"
+
+#: apps/bookings/models.py:105
+msgid "bookings"
+msgstr "rezerwacje"
+
+#: apps/bookings/notify.py:49
+#, python-format
+msgid "Barber: %(barber)s"
+msgstr "Barber: %(barber)s"
+
+#: apps/bookings/notify.py:58
+#, python-format
+msgid ""
+"%(code)s is your code to confirm the booking at %(shop)s. Do not share it."
+msgstr ""
+"%(code)s to Twój kod potwierdzenia rezerwacji w %(shop)s. Nie udostępniaj go "
+"nikomu."
+
+#: apps/bookings/notify.py:100
+#, python-format
+msgid ""
+"%(shop)s: booking confirmed, %(service)s, %(when)s, %(barber)s. Details and "
+"cancellation: %(url)s"
+msgstr ""
+"%(shop)s: rezerwacja potwierdzona, %(service)s, %(when)s, %(barber)s. "
+"Szczegóły i odwołanie: %(url)s"
+
+#: apps/bookings/notify.py:115
+#, python-format
+msgid "Booking confirmed: %(when)s"
+msgstr "Rezerwacja potwierdzona: %(when)s"
+
+#: apps/bookings/notify.py:134
+#, python-format
+msgid "%(shop)s: your booking on %(when)s is cancelled."
+msgstr "%(shop)s: Twoja rezerwacja na %(when)s została odwołana."
+
+#: apps/bookings/notify.py:140
+#, python-format
+msgid "Booking cancelled: %(when)s"
+msgstr "Rezerwacja odwołana: %(when)s"
+
+#: apps/bookings/urls.py:22
+msgid "booking/"
+msgstr "rezerwacja/"
+
+#: apps/bookings/urls.py:23
+msgid "booking/code/<uuid:public_id>/"
+msgstr "rezerwacja/kod/<uuid:public_id>/"
+
+#: apps/bookings/urls.py:24
+msgid "booking/visit/<token:token>/"
+msgstr "rezerwacja/wizyta/<token:token>/"
+
+#: apps/bookings/urls.py:25
+msgid "booking/visit/<token:token>/calendar.ics"
+msgstr "rezerwacja/wizyta/<token:token>/kalendarz.ics"
+
 #: apps/catalog/admin.py:14 apps/catalog/admin.py:35 apps/core/admin.py:18
-#: config/settings/base.py:88
+#: config/settings/base.py:93
 msgid "Polish"
 msgstr "Polski"
 
 #: apps/catalog/admin.py:15 apps/catalog/admin.py:36 apps/core/admin.py:19
-#: config/settings/base.py:89
+#: config/settings/base.py:94
 msgid "English"
 msgstr "Angielski"
 
@@ -41,18 +264,6 @@ msgstr "opis (po polsku)"
 msgid "description (English)"
 msgstr "opis (po angielsku)"
 
-#: apps/catalog/models.py:26
-msgid "duration (minutes)"
-msgstr "czas trwania (minuty)"
-
-#: apps/catalog/models.py:29
-msgid "price (PLN)"
-msgstr "cena (zł)"
-
-#: apps/catalog/models.py:32
-msgid "price “from”"
-msgstr "cena „od”"
-
 #: apps/catalog/models.py:32
 msgid "Show the price as a starting price."
 msgstr "Pokaż cenę jako cenę początkową."
@@ -64,10 +275,6 @@ msgstr "aktywny"
 #: apps/catalog/models.py:35 apps/catalog/models.py:68 apps/core/models.py:158
 msgid "order"
 msgstr "kolejność"
-
-#: apps/catalog/models.py:44 apps/catalog/models.py:100
-msgid "service"
-msgstr "usługa"
 
 #: apps/catalog/models.py:45 apps/catalog/models.py:78
 msgid "services"
@@ -92,11 +299,6 @@ msgstr "opis (po angielsku)"
 #: apps/catalog/models.py:71
 msgid "staff account"
 msgstr "konto pracownika"
-
-#: apps/catalog/models.py:89 apps/catalog/models.py:99
-#: apps/scheduling/models.py:32 apps/scheduling/models.py:87
-msgid "barber"
-msgstr "barber"
 
 #: apps/catalog/models.py:90
 msgid "barbers"
@@ -192,14 +394,6 @@ msgstr "kod pocztowy"
 msgid "city"
 msgstr "miasto"
 
-#: apps/core/models.py:58
-msgid "phone"
-msgstr "telefon"
-
-#: apps/core/models.py:59
-msgid "email"
-msgstr "e-mail"
-
 #: apps/core/models.py:61
 msgid "opening hours (Polish)"
 msgstr "godziny otwarcia (po polsku)"
@@ -283,16 +477,125 @@ msgstr "zdjęcie w galerii"
 msgid "gallery"
 msgstr "galeria"
 
-#: apps/scheduling/admin.py:31
+#: apps/core/phone.py:28 apps/core/phone.py:30
+msgid "Enter a valid phone number."
+msgstr "Wpisz poprawny numer telefonu."
+
+#: apps/core/phone.py:33
+#, python-format
+msgid "Online booking accepts only phone numbers from: %(prefixes)s."
+msgstr "Rezerwacja online przyjmuje tylko numery z: %(prefixes)s."
+
+#: apps/core/urls.py:10
+msgid "privacy-policy/"
+msgstr "polityka-prywatnosci/"
+
+#: apps/core/urls.py:11
+msgid "terms/"
+msgstr "regulamin/"
+
+#: apps/notifications/apps.py:8
+msgid "Notifications"
+msgstr "Powiadomienia"
+
+#: apps/notifications/models.py:16
+msgid "verification code"
+msgstr "kod weryfikacyjny"
+
+#: apps/notifications/models.py:17
+msgid "booking confirmed"
+msgstr "rezerwacja potwierdzona"
+
+#: apps/notifications/models.py:18
+msgid "booking cancelled"
+msgstr "rezerwacja odwołana"
+
+#: apps/notifications/models.py:19
+msgid "test message"
+msgstr "wiadomość testowa"
+
+#: apps/notifications/models.py:22
+msgid "queued"
+msgstr "w kolejce"
+
+#: apps/notifications/models.py:23
+msgid "sent"
+msgstr "wysłana"
+
+#: apps/notifications/models.py:24
+msgid "failed"
+msgstr "błąd wysyłki"
+
+#: apps/notifications/models.py:27
+msgid "text"
+msgstr "treść"
+
+#: apps/notifications/models.py:28 apps/privacy/models.py:27
+msgid "kind"
+msgstr "rodzaj"
+
+#: apps/notifications/models.py:32
+msgid "backend"
+msgstr "kanał wysyłki"
+
+#: apps/notifications/models.py:33
+msgid "provider message id"
+msgstr "ID wiadomości u dostawcy"
+
+#: apps/notifications/models.py:34
+msgid "error"
+msgstr "błąd"
+
+#: apps/notifications/models.py:48
+msgid "SMS message"
+msgstr "wiadomość SMS"
+
+#: apps/notifications/models.py:49
+msgid "SMS messages"
+msgstr "wiadomości SMS"
+
+#: apps/privacy/apps.py:8
+msgid "Privacy"
+msgstr "Prywatność"
+
+#: apps/privacy/models.py:10
+msgid "booking: terms and processing of booking data"
+msgstr "rezerwacja: regulamin i przetwarzanie danych rezerwacji"
+
+#: apps/privacy/models.py:11
+msgid "marketing messages"
+msgstr "wiadomości marketingowe"
+
+#: apps/privacy/models.py:28
+msgid "text version"
+msgstr "wersja tekstu"
+
+#: apps/privacy/models.py:29
+msgid "given at"
+msgstr "udzielona"
+
+#: apps/privacy/models.py:30
+msgid "withdrawn at"
+msgstr "wycofana"
+
+#: apps/privacy/models.py:34
+msgid "consent"
+msgstr "zgoda"
+
+#: apps/privacy/models.py:35
+msgid "consents"
+msgstr "zgody"
+
+#: apps/scheduling/admin.py:33
 #, python-format
 msgid "Hours overlap on: %(days)s."
 msgstr "Godziny nakładają się w: %(days)s."
 
-#: apps/scheduling/admin.py:64
+#: apps/scheduling/admin.py:66
 msgid "for"
 msgstr "dla"
 
-#: apps/scheduling/admin.py:66 apps/scheduling/models.py:119
+#: apps/scheduling/admin.py:68 apps/scheduling/models.py:119
 msgid "Whole shop"
 msgstr "Cały salon"
 
@@ -396,6 +699,38 @@ msgstr "Dzień wolny nie ma godzin: zostaw „od” i „do” puste."
 msgid "Enter both “from” and “to”."
 msgstr "Podaj zarówno „od”, jak i „do”."
 
+#: apps/verification/apps.py:8
+msgid "Phone verification"
+msgstr "Weryfikacja telefonu"
+
+#: apps/verification/models.py:16
+msgid "wrong attempts"
+msgstr "błędne próby"
+
+#: apps/verification/models.py:17
+msgid "codes sent"
+msgstr "wysłane kody"
+
+#: apps/verification/models.py:18
+msgid "last code sent at"
+msgstr "ostatni kod wysłano"
+
+#: apps/verification/models.py:19
+msgid "code expires at"
+msgstr "kod ważny do"
+
+#: apps/verification/models.py:20
+msgid "verified at"
+msgstr "zweryfikowano"
+
+#: apps/verification/models.py:26
+msgid "phone verification"
+msgstr "weryfikacja telefonu"
+
+#: apps/verification/models.py:27
+msgid "phone verifications"
+msgstr "weryfikacje telefonu"
+
 #: templates/404.html:4 templates/404.html:9
 msgid "Page not found"
 msgstr "Nie znaleziono strony"
@@ -420,7 +755,7 @@ msgstr "Coś poszło nie tak"
 msgid "Please try again in a moment."
 msgstr "Spróbuj ponownie za chwilę."
 
-#: templates/base.html:8 templates/core/home.html:28
+#: templates/base.html:8 templates/core/home.html:29
 msgid "Book your haircut online in a few clicks."
 msgstr "Umów się na strzyżenie online w kilka kliknięć."
 
@@ -432,44 +767,74 @@ msgstr "Przejdź do treści"
 msgid "Language"
 msgstr "Język"
 
-#: templates/core/home.html:15
-msgid "Sections"
-msgstr "Sekcje"
+#: templates/base.html:47
+msgid "Privacy policy"
+msgstr "Polityka prywatności"
 
-#: templates/core/home.html:16 templates/core/home.html:53
-msgid "Price list"
-msgstr "Cennik"
+#: templates/base.html:48
+msgid "Booking terms"
+msgstr "Regulamin rezerwacji"
 
-#: templates/core/home.html:17 templates/core/home.html:77
-msgid "Barbers"
-msgstr "Barberzy"
+#: templates/booking/base_booking.html:10 templates/booking/book.html:4
+msgid "Book a visit"
+msgstr "Zarezerwuj wizytę"
 
-#: templates/core/home.html:18 templates/core/home.html:98
-msgid "Gallery"
-msgstr "Galeria"
+#: templates/booking/book.html:7
+msgid "Booking steps"
+msgstr "Kroki rezerwacji"
 
-#: templates/core/home.html:19 templates/core/home.html:112
-msgid "Find us"
-msgstr "Jak do nas trafić"
+#: templates/booking/book.html:10 templates/booking/manage.html:38
+#: templates/booking/summary.html:8 templates/booking/summary.html:11
+#: templates/booking/verify.html:51 templates/emails/booking_confirmed.txt:5
+msgid "Service"
+msgstr "Usługa"
 
-#: templates/core/home.html:30
-msgid "Call to book"
-msgstr "Zadzwoń i umów się"
+#: templates/booking/book.html:10 templates/booking/manage.html:39
+#: templates/booking/summary.html:8 templates/booking/summary.html:11
+#: templates/booking/verify.html:52 templates/emails/booking_confirmed.txt:6
+msgid "Barber"
+msgstr "Barber"
 
-#: templates/core/home.html:31
-msgid "See prices"
-msgstr "Zobacz cennik"
+#: templates/booking/book.html:10 templates/booking/summary.html:8
+#: templates/booking/summary.html:11
+msgid "Day"
+msgstr "Dzień"
 
-#: templates/core/home.html:43
-msgid "About us"
-msgstr "O nas"
+#: templates/booking/book.html:10 templates/booking/summary.html:8
+#: templates/booking/summary.html:11
+msgid "Time"
+msgstr "Godzina"
 
-#: templates/core/home.html:60
-#, python-format
-msgid "from %(price)s"
-msgstr "od %(price)s"
+#: templates/booking/book.html:10 templates/booking/book.html:105
+msgid "Your details"
+msgstr "Twoje dane"
 
-#: templates/core/home.html:64
+#: templates/booking/book.html:19
+msgid "Someone has just booked this time. Please choose another one."
+msgstr "Ktoś właśnie zarezerwował ten termin. Wybierz inny."
+
+#: templates/booking/book.html:20
+msgid ""
+"Too many booking attempts from this number or network. Try again later or "
+"call us."
+msgstr ""
+"Za dużo prób rezerwacji z tego numeru lub sieci. Spróbuj później albo "
+"zadzwoń."
+
+#: templates/booking/book.html:21
+msgid ""
+"We could not send the SMS with the code. Check the number and try again, or "
+"call us."
+msgstr ""
+"Nie udało się wysłać SMS z kodem. Sprawdź numer i spróbuj ponownie albo "
+"zadzwoń."
+
+#: templates/booking/book.html:27
+msgid "Choose a service"
+msgstr "Wybierz usługę"
+
+#: templates/booking/book.html:34 templates/booking/book.html:57
+#: templates/core/home.html:66
 #, python-format
 msgid "%(minutes)s min"
 msgid_plural "%(minutes)s min"
@@ -477,30 +842,360 @@ msgstr[0] "%(minutes)s min"
 msgstr[1] "%(minutes)s min"
 msgstr[2] "%(minutes)s min"
 
-#: templates/core/home.html:128 templates/core/home.html:133
+#: templates/booking/book.html:35 templates/booking/book.html:58
+#: templates/booking/manage.html:44 templates/booking/summary.html:17
+#: templates/booking/summary.html:19 templates/core/home.html:62
+#: templates/emails/booking_confirmed.txt:9
+#, python-format
+msgid "from %(price)s"
+msgstr "od %(price)s"
+
+#: templates/booking/book.html:41
+msgid "Online booking is not available right now."
+msgstr "Rezerwacja online jest teraz niedostępna."
+
+#: templates/booking/book.html:41 templates/booking/manage.html:13
+#: templates/booking/manage.html:26
+msgid "Call us:"
+msgstr "Zadzwoń:"
+
+#: templates/booking/book.html:45
+msgid "Choose a barber"
+msgstr "Wybierz barbera"
+
+#: templates/booking/book.html:49 templates/booking/summary.html:10
+msgid "Any barber"
+msgstr "Dowolny barber"
+
+#: templates/booking/book.html:50
+msgid "The most free times"
+msgstr "Najwięcej wolnych terminów"
+
+#: templates/booking/book.html:65
+msgid "Choose a day"
+msgstr "Wybierz dzień"
+
+#: templates/booking/book.html:66
+msgid "No free times in these days."
+msgstr "Brak wolnych terminów w tych dniach."
+
+#: templates/booking/book.html:66
+msgid "Try later dates."
+msgstr "Sprawdź późniejsze daty."
+
+#: templates/booking/book.html:81
+msgid "no free times"
+msgstr "brak wolnych terminów"
+
+#: templates/booking/book.html:88
+msgid "Earlier days"
+msgstr "Wcześniejsze dni"
+
+#: templates/booking/book.html:89
+msgid "Later days"
+msgstr "Późniejsze dni"
+
+#: templates/booking/book.html:93
+msgid "Choose a time"
+msgstr "Wybierz godzinę"
+
+#: templates/booking/book.html:101
+msgid "No free times left on this day."
+msgstr "W tym dniu nie ma już wolnych terminów."
+
+#: templates/booking/book.html:101
+msgid "Choose another day"
+msgstr "Wybierz inny dzień"
+
+#: templates/booking/book.html:116
+#, python-format
+msgid ""
+"I accept the <a href=\"%(terms_url)s\" target=\"_blank\">booking terms</a> "
+"and agree to the processing of my data to handle the booking, as described "
+"in the <a href=\"%(privacy_url)s\" target=\"_blank\">privacy policy</a>."
+msgstr ""
+"Akceptuję <a href=\"%(terms_url)s\" target=\"_blank\">regulamin rezerwacji</"
+"a> i zgadzam się na przetwarzanie moich danych w celu obsługi rezerwacji, "
+"zgodnie z <a href=\"%(privacy_url)s\" target=\"_blank\">polityką "
+"prywatności</a>."
+
+#: templates/booking/book.html:121
+msgid "Leave this field empty"
+msgstr "Zostaw to pole puste"
+
+#: templates/booking/book.html:124
+msgid "Send me the code"
+msgstr "Wyślij mi kod"
+
+#: templates/booking/book.html:125
+#, python-format
+msgid ""
+"We will text a 6-digit code to this number. The time is held for you for "
+"%(hold_min)s minutes."
+msgstr ""
+"Wyślemy 6-cyfrowy kod SMS na ten numer. Termin czeka na Ciebie %(hold_min)s "
+"minut."
+
+#: templates/booking/manage.html:3 templates/booking/manage.html:4
+#: templates/booking/summary.html:3 templates/booking/verify.html:49
+msgid "Your visit"
+msgstr "Twoja wizyta"
+
+#: templates/booking/manage.html:9
+msgid ""
+"Booking confirmed. We have sent the details by SMS. Keep this page's link to "
+"cancel if needed."
+msgstr ""
+"Rezerwacja potwierdzona. Szczegóły wysłaliśmy SMS-em. Zachowaj link do tej "
+"strony, aby w razie potrzeby odwołać wizytę."
+
+#: templates/booking/manage.html:11
+msgid "Your booking has been cancelled."
+msgstr "Rezerwacja została odwołana."
+
+#: templates/booking/manage.html:13
+msgid "This booking can no longer be cancelled online."
+msgstr "Tej rezerwacji nie można już odwołać online."
+
+#: templates/booking/manage.html:17
+#, python-format
+msgid "See you soon, %(name)s!"
+msgstr "Do zobaczenia, %(name)s!"
+
+#: templates/booking/manage.html:18
+msgid "Add to calendar"
+msgstr "Dodaj do kalendarza"
+
+#: templates/booking/manage.html:22
+#, python-format
+msgid "You can cancel online until %(until)s, %(time)s."
+msgstr "Możesz odwołać online do %(until)s, godz. %(time)s."
+
+#: templates/booking/manage.html:23
+msgid "Cancel the booking"
+msgstr "Odwołaj rezerwację"
+
+#: templates/booking/manage.html:26
+msgid "Online cancellation is no longer possible for this visit."
+msgstr "Tej wizyty nie można już odwołać online."
+
+#: templates/booking/manage.html:29
+msgid "This booking was cancelled."
+msgstr "Ta rezerwacja została odwołana."
+
+#: templates/booking/manage.html:30
+msgid "Book another visit"
+msgstr "Zarezerwuj kolejną wizytę"
+
+#: templates/booking/manage.html:40 templates/booking/verify.html:53
+#: templates/emails/booking_confirmed.txt:7
+msgid "When"
+msgstr "Kiedy"
+
+#: templates/booking/manage.html:41 templates/emails/booking_confirmed.txt:8
+msgid "Where"
+msgstr "Gdzie"
+
+#: templates/booking/manage.html:42
+msgid "Phone"
+msgstr "Telefon"
+
+#: templates/booking/manage.html:44 templates/booking/summary.html:17
+#: templates/booking/summary.html:19 templates/emails/booking_confirmed.txt:9
+msgid "paid in the shop"
+msgstr "płatne w salonie"
+
+#: templates/booking/summary.html:11
+msgid "change"
+msgstr "zmień"
+
+#: templates/booking/summary.html:22
+msgid ""
+"Pick a service to start. No account needed: you confirm with a code sent by "
+"SMS."
+msgstr ""
+"Zacznij od wyboru usługi. Bez zakładania konta: potwierdzasz kodem z SMS."
+
+#: templates/booking/verify.html:3
+msgid "Enter the SMS code"
+msgstr "Wpisz kod z SMS"
+
+#: templates/booking/verify.html:4
+msgid "Confirm with the SMS code"
+msgstr "Potwierdź kodem z SMS"
+
+#: templates/booking/verify.html:11
+#, python-format
+msgid "A new code was sent to %(masked_phone)s."
+msgstr "Nowy kod wysłaliśmy na numer %(masked_phone)s."
+
+#: templates/booking/verify.html:12
+#, python-format
+msgid "Wrong code. %(n)s attempt left."
+msgid_plural "Wrong code. %(n)s attempts left."
+msgstr[0] "Błędny kod. Została %(n)s próba."
+msgstr[1] "Błędny kod. Zostały %(n)s próby."
+msgstr[2] "Błędny kod. Zostało %(n)s prób."
+
+#: templates/booking/verify.html:13
+msgid "This code has expired. Ask for a new one below."
+msgstr "Ten kod wygasł. Poproś poniżej o nowy."
+
+#: templates/booking/verify.html:14
+msgid "A new code cannot be sent yet."
+msgstr "Nowego kodu nie można jeszcze wysłać."
+
+#: templates/booking/verify.html:15
+msgid "Too many SMS to this number. Try again later or call us."
+msgstr "Za dużo SMS na ten numer. Spróbuj później albo zadzwoń."
+
+#: templates/booking/verify.html:16
+msgid "We could not send the SMS. Try again in a moment."
+msgstr "Nie udało się wysłać SMS. Spróbuj za chwilę."
+
+#: templates/booking/verify.html:20
+#, python-format
+msgid "We have sent a 6-digit code to %(masked_phone)s."
+msgstr "Wysłaliśmy 6-cyfrowy kod na numer %(masked_phone)s."
+
+#: templates/booking/verify.html:21
+#, python-format
+msgid "The time is held for you until %(until)s."
+msgstr "Termin czeka na Ciebie do %(until)s."
+
+#: templates/booking/verify.html:26
+msgid "Confirm booking"
+msgstr "Potwierdź rezerwację"
+
+#: templates/booking/verify.html:32 templates/booking/verify.html:34
+msgid "Send a new code"
+msgstr "Wyślij nowy kod"
+
+#: templates/booking/verify.html:34
+#, python-format
+msgid "You can ask for a new code in %(s)s second."
+msgid_plural "You can ask for a new code in %(s)s seconds."
+msgstr[0] "Nowy kod możesz zamówić za %(s)s sekundę."
+msgstr[1] "Nowy kod możesz zamówić za %(s)s sekundy."
+msgstr[2] "Nowy kod możesz zamówić za %(s)s sekund."
+
+#: templates/booking/verify.html:36
+msgid "No more codes can be sent for this booking."
+msgstr "Dla tej rezerwacji nie można wysłać więcej kodów."
+
+#: templates/booking/verify.html:40
+msgid ""
+"This booking is already confirmed. The link to manage it was sent to you by "
+"SMS."
+msgstr "Ta rezerwacja jest już potwierdzona. Link do niej wysłaliśmy SMS-em."
+
+#: templates/booking/verify.html:43
+msgid "Too many wrong codes. The time has been released."
+msgstr "Za dużo błędnych kodów. Termin został zwolniony."
+
+#: templates/booking/verify.html:43
+msgid "The time to enter the code has run out and the time has been released."
+msgstr "Czas na wpisanie kodu minął, termin został zwolniony."
+
+#: templates/booking/verify.html:45
+msgid "Book again"
+msgstr "Zarezerwuj ponownie"
+
+#: templates/core/home.html:15
+msgid "Sections"
+msgstr "Sekcje"
+
+#: templates/core/home.html:16 templates/core/home.html:55
+msgid "Price list"
+msgstr "Cennik"
+
+#: templates/core/home.html:17 templates/core/home.html:79
+msgid "Barbers"
+msgstr "Barberzy"
+
+#: templates/core/home.html:18 templates/core/home.html:100
+msgid "Gallery"
+msgstr "Galeria"
+
+#: templates/core/home.html:19 templates/core/home.html:114
+msgid "Find us"
+msgstr "Jak do nas trafić"
+
+#: templates/core/home.html:20 templates/core/home.html:31
+msgid "Book online"
+msgstr "Zarezerwuj online"
+
+#: templates/core/home.html:32
+msgid "Call to book"
+msgstr "Zadzwoń i umów się"
+
+#: templates/core/home.html:33
+msgid "See prices"
+msgstr "Zobacz cennik"
+
+#: templates/core/home.html:45
+msgid "About us"
+msgstr "O nas"
+
+#: templates/core/home.html:130 templates/core/home.html:135
 msgid "Opening hours"
 msgstr "Godziny otwarcia"
 
-#: templates/core/home.html:136
+#: templates/core/home.html:138
 msgid "closed"
 msgstr "nieczynne"
 
-#: templates/core/home.html:145 templates/core/home.html:149
+#: templates/core/home.html:147 templates/core/home.html:151
 msgid "Map showing the shop's location"
 msgstr "Mapa z lokalizacją salonu"
 
-#: templates/core/home.html:149
+#: templates/core/home.html:151
 msgid "Show interactive map"
 msgstr "Pokaż interaktywną mapę"
 
-#: templates/core/home.html:152
+#: templates/core/home.html:154
 msgid "Open in maps"
 msgstr "Otwórz w mapach"
 
-#: templates/core/home.html:155
+#: templates/core/home.html:157
 msgid ""
 "The interactive map is loaded from an external provider only after you "
 "click; the provider will see your IP address."
 msgstr ""
 "Interaktywna mapa ładuje się od zewnętrznego dostawcy dopiero po kliknięciu; "
 "dostawca zobaczy Twój adres IP."
+
+#: templates/core/legal/base_legal.html:11
+msgid "Version"
+msgstr "Wersja"
+
+#: templates/emails/booking_cancelled.txt:1
+#: templates/emails/booking_confirmed.txt:1
+#, python-format
+msgid "Hello %(name)s,"
+msgstr "Dzień dobry, %(name)s!"
+
+#: templates/emails/booking_cancelled.txt:3
+#, python-format
+msgid "your booking for %(service)s on %(when)s has been cancelled."
+msgstr "Twoja rezerwacja (%(service)s, %(when)s) została odwołana."
+
+#: templates/emails/booking_cancelled.txt:5
+msgid "We hope to see you another time."
+msgstr "Mamy nadzieję, że zobaczymy się innym razem."
+
+#: templates/emails/booking_confirmed.txt:3
+msgid "your booking is confirmed:"
+msgstr "Twoja rezerwacja jest potwierdzona:"
+
+#: templates/emails/booking_confirmed.txt:9
+msgid "Price"
+msgstr "Cena"
+
+#: templates/emails/booking_confirmed.txt:11
+msgid "Details and cancellation:"
+msgstr "Szczegóły i odwołanie:"
+
+#: templates/emails/booking_confirmed.txt:14
+msgid "The attached file adds the visit to your calendar."
+msgstr "Załączony plik doda wizytę do Twojego kalendarza."

@@ -49,6 +49,10 @@ jobs:
           DJANGO_SECRET_KEY: ci-check-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ
           DJANGO_ALLOWED_HOSTS: example.pl
           DJANGO_ADMIN_URL: panel-ci/
+          SITE_URL: https://example.pl
+          SMS_BACKEND: smsapi
+          SMSAPI_TOKEN: ci-placeholder
+          EMAIL_URL: smtp+tls://ci:ci@smtp.example.pl:587
         run: uv run python manage.py check --deploy --fail-level WARNING
       - name: Tests
         run: uv run pytest --cov=apps --cov=config --cov-report=term-missing

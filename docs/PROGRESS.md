@@ -4,7 +4,7 @@ This file says where the work stands and how to pick it up. It is written for a 
 or an AI assistant taking over without any earlier context. Read it first, then
 [ARCHITECTURE.md](ARCHITECTURE.md), which is the source of truth for the design and roadmap.
 
-_Last updated: 2026-12-19 (stage 2 committed; stage 3 next)._
+_Last updated: 2026-12-19 (stage 3 committed; stage 4 next)._
 
 ## Current status
 
@@ -12,20 +12,20 @@ _Last updated: 2026-12-19 (stage 2 committed; stage 3 next)._
 |---|---|---|
 | 0. Skeleton | Done: reviewer PASS | `a0da481` |
 | 1. Catalog and landing (+ design pass) | Done: reviewer PASS (3 rounds), gatekeeper APPROVE | `ee936fd` |
-| 2. Scheduling and slots | Done: reviewer PASS (3 rounds), gatekeeper APPROVE | `git log --grep "Stage 2"` |
-| 3. Booking and SMS code | Not started | — |
+| 2. Scheduling and slots | Done: reviewer PASS (3 rounds), gatekeeper APPROVE | `515022d` |
+| 3. Booking and SMS code | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `git log --grep "Stage 3"` |
 | 4. Staff | Not started | — |
 | 5. Reminders and privacy | Not started | — |
 | 6. Deployment | Not started (hosting not chosen) | — |
 
-**Next step:** stage 3 (booking and SMS code) as described in ARCHITECTURE.md → Roadmap:
-`apps/bookings` (Client, Booking with a PostgreSQL exclusion constraint against double
-booking, PhoneVerification, Consent, SMS outbox), the no-JS booking wizard, SMS OTP with
-limits, SMS/email backends you can check locally (`/dev/outbox/`, Mailpit), legal pages.
-`slots_view` and `days_view` must then pass a real `busy_provider` (bookings), not the
-`no_bookings` default.
+**Next step:** stage 4 (staff) as described in ARCHITECTURE.md → Roadmap: day calendar
+`/staff/`, owner/barber roles, manual booking, `completed` / `no_show`, masked phones with
+`AccessLog`, 2FA, staff notifications. Carry-over notes from the stage 3 gate: the client
+admin still shows full phone/email (mask + AccessLog), deleting bookings in the admin
+bypasses the lifecycle, and booking status changes need staff tools.
 
-How to check stage 2 by hand: README → "Availability API".
+How to check stage 2 by hand: README → "Availability API". Stage 3: README → "Online
+booking and checking SMS and email".
 
 ## How the work is run
 
@@ -56,6 +56,9 @@ docker compose exec web python manage.py createsuperuser
 ```
 
 - Site: http://localhost:8000/ (redirects to `/pl/`; English at `/en/`)
+- Booking: http://localhost:8000/pl/rezerwacja/
+- SMS outbox (staff login): http://localhost:8000/dev/outbox/
+- Emails (Mailpit): http://localhost:8025/
 - Admin: http://localhost:8000/admin/
 - Health check: http://localhost:8000/healthz
 
@@ -72,6 +75,8 @@ docker compose exec web sh -c "python manage.py compilemessages --ignore=.venv \
 docker compose run --rm -e DJANGO_SETTINGS_MODULE=config.settings.prod \
   -e DJANGO_SECRET_KEY=ci-check-0123456789-abcdefghijklmnopqrstuvwxyz-ABCDEFGHIJ \
   -e DJANGO_ALLOWED_HOSTS=example.pl -e DJANGO_ADMIN_URL=panel-ci/ \
+  -e SITE_URL=https://example.pl -e SMS_BACKEND=smsapi -e SMSAPI_TOKEN=ci \
+  -e EMAIL_URL=smtp+tls://ci:ci@smtp.example.pl:587 \
   web python manage.py check --deploy --fail-level WARNING
 ```
 
@@ -110,6 +115,15 @@ defaults; change them if the owner decides otherwise.
 - SMS provider SMSAPI.pl and SMTP email: no credentials yet. Stage 3 builds them behind
   backends, with a dev "outbox" page and Mailpit so everything can be checked locally.
 - Hosting: not chosen; stage 6 will prepare the deployment files and docs without deploying.
+- Online cancellation until 120 minutes before the visit (`BOOKING_CANCEL_NOTICE_MIN`).
+- SMS texts drop Polish letters by default (`SMS_ASCII_ONLY`): 160 instead of 70 characters
+  per SMS, so each message costs one SMS.
+- The shop is notified of new and cancelled bookings by email (`BOOKING_NOTIFY_EMAILS`);
+  staff SMS and per-barber notifications come in stage 4.
+- The privacy policy and terms are templates written for this project, not legal advice;
+  the owner must review them (ideally with a lawyer) before going live.
+- Codes are hashed with HMAC keyed by `SECRET_KEY`: rotating the key invalidates codes in
+  flight (at most 10 minutes of pending bookings), nothing else.
 
 ## Known limitations carried forward
 
@@ -118,7 +132,18 @@ defaults; change them if the owner decides otherwise.
 - Media files in production must be served by the reverse proxy (stage 6).
 - `WorkingHours.end` must be after `start`: no shift ending at 24:00 and no overnight
   shifts (fine for a barbershop).
-- `static/js/map.js` (click-to-load map) has no browser test yet; Playwright arrives in stage 3.
+- SMS are sent synchronously in the request (SMSAPI answers in well under a second;
+  10 s timeout). A queue is not needed at this scale.
+- SMS delivery reports (delivered/failed from SMSAPI callbacks) come in stage 5; today the
+  log shows whether the provider accepted the message.
+- `expire_holds` must run from cron in production (every 5 minutes); stage 6 sets it up.
+  Without it, stale holds are still released whenever someone books that barber.
+- The e2e browser test (`tests/e2e/`) runs against a live site and is not part of CI.
+- The SMS log (phone numbers) has no retention limit yet: `apply_retention` in stage 5.
+- Rate limits are count-then-insert without a lock: parallel requests can exceed them by a
+  few messages. Acceptable at this scale; the daily cap bounds the cost.
+- Staff emails are Polish only and the dev outbox page is English only (not translated).
+- Booking status is read-only in the admin until the staff tools of stage 4.
 
 ## If work stopped mid-stage
 

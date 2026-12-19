@@ -20,6 +20,7 @@ _RESERVED_ADMIN_PATHS = {
     "static",
     "media",
     "healthz",
+    "dev",
     *(code for code, _ in LANGUAGES),
 }
 if (

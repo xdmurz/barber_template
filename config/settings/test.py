@@ -13,3 +13,8 @@ STORAGES = {
 # Serve static files from the source folders; no collectstatic needed.
 WHITENOISE_USE_FINDERS = True
 WHITENOISE_AUTOREFRESH = True
+
+SMS_BACKEND = "locmem"
+EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
+SITE_URL = "https://barber.example"
+BOOKING_NOTIFY_EMAILS = ["owner@barber.example"]

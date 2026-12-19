@@ -25,6 +25,11 @@ services:
       DJANGO_SETTINGS_MODULE: config.settings.dev
       DJANGO_SECRET_KEY: dev-only-insecure-key
       DATABASE_URL: postgres://barber:barber@db:5432/barber
+      # SMS are stored and shown at http://localhost:8000/dev/outbox/ (staff login).
+      SMS_BACKEND: outbox
+      # Emails go to Mailpit: open http://localhost:8025/
+      EMAIL_URL: smtp://mailpit:1025
+      BOOKING_NOTIFY_EMAILS: owner@example.pl
     command: >
       sh -c "python manage.py compilemessages --ignore=.venv &&
              python manage.py migrate --noinput &&
@@ -39,6 +44,14 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
+
+  # Local inbox for every email the site sends (development only).
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "127.0.0.1:8025:8025"
 
 volumes:
   pgdata:

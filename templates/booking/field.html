@@ -1,0 +1,6 @@
+<div class="form__field{% if field.errors %} form__field--error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  {% if field.help_text %}<p class="form__help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</p>{% endif %}
+  {{ field }}
+  {% if field.errors %}<p class="form__error" id="{{ field.id_for_label }}-error">{{ field.errors.0 }}</p>{% endif %}
+</div>

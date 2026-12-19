@@ -1,0 +1,405 @@
+/*
+ * Booking pages. The summary is an appointment card ("wizytówka") clipped to the side;
+ * free days are wall tiles, taken days are the grout between them.
+ */
+
+.booking__heading {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
+  text-transform: uppercase;
+}
+
+.booking__title {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-lg);
+}
+
+.booking__lead {
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.booking__hint {
+  color: var(--color-chrome);
+}
+
+.booking__grid {
+  display: grid;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 52rem) {
+  .booking__grid {
+    grid-template-columns: minmax(0, 1fr) 20rem;
+  }
+}
+
+/* On small screens the choices made so far come first, above the next step. */
+@media (max-width: 51.99rem) {
+  .ticket--filled {
+    order: -1;
+  }
+}
+
+/* Steps: a real sequence, so they are numbered */
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin: 0 0 var(--space-5);
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  color: var(--color-chrome);
+  font-size: var(--text-sm);
+}
+
+.steps__item {
+  counter-increment: step;
+}
+
+.steps__item::before {
+  content: counter(step) ". ";
+}
+
+.steps__item--current {
+  color: var(--color-ink);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-color: var(--color-neon);
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.35em;
+}
+
+/* Choices: services and barbers */
+.choices {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-small);
+  background: var(--color-paper);
+  text-decoration: none;
+}
+
+.choice:hover {
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.choice__name {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.choice__price {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  align-self: center;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.choice__meta {
+  color: var(--color-chrome);
+  font-size: var(--text-sm);
+}
+
+.choice--any {
+  border-style: dashed;
+}
+
+/* Days: tiles */
+.days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.5rem, 1fr));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100%;
+  padding: var(--space-2) var(--space-1);
+  border: 1px solid var(--color-line);
+  background: var(--color-paper);
+  text-decoration: none;
+  line-height: 1.2;
+}
+
+a.day:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.day--off {
+  background: var(--color-tile);
+  color: var(--color-chrome);
+  text-decoration: line-through;
+}
+
+.day__weekday,
+.day__month {
+  font-size: var(--text-sm);
+}
+
+.day__number {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+/* Times */
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(5.5rem, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.time {
+  display: block;
+  padding: var(--space-2);
+  border: 2px solid var(--color-ink);
+  border-radius: var(--radius-small);
+  background: var(--color-paper);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  text-decoration: none;
+}
+
+.time:hover {
+  background: var(--color-neon);
+  border-color: var(--color-neon);
+  color: var(--color-neon-ink);
+}
+
+/* The appointment card */
+.ticket {
+  position: relative;
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-left: 6px solid var(--color-board);
+  border-radius: var(--radius-small);
+  background: var(--color-paper);
+}
+
+.ticket__title {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-md);
+  text-transform: uppercase;
+}
+
+.ticket__rows {
+  margin: 0;
+}
+
+.ticket__row {
+  padding: var(--space-2) 0;
+  border-bottom: 1px dashed var(--color-line);
+}
+
+.ticket__row dt {
+  color: var(--color-chrome);
+  font-size: var(--text-sm);
+}
+
+.ticket__row dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ticket__change {
+  margin-left: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+
+.ticket__price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.ticket__price span {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-chrome);
+}
+
+.ticket__empty {
+  margin: 0;
+  color: var(--color-chrome);
+}
+
+/* Forms */
+.form {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 30rem;
+}
+
+.form + .form {
+  margin-top: var(--space-4);
+}
+
+.form__field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.form__field label {
+  font-weight: 700;
+}
+
+.form__field input[type="text"],
+.form__field input[type="tel"],
+.form__field input[type="email"] {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-chrome);
+  border-radius: var(--radius-small);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.form--code input[type="text"] {
+  max-width: 12rem;
+  font-size: var(--text-lg);
+  letter-spacing: 0.3em;
+  font-variant-numeric: tabular-nums;
+}
+
+.form__field--check {
+  grid-template-columns: auto 1fr;
+  align-items: start;
+  gap: var(--space-2) var(--space-3);
+}
+
+.form__field--check input {
+  width: 1.4rem;
+  height: 1.4rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--color-neon);
+}
+
+.form__field--check label {
+  font-weight: 400;
+}
+
+.form__field--check .form__error {
+  grid-column: 1 / -1;
+}
+
+.form__field--error input {
+  border-color: var(--color-neon);
+}
+
+.form__help,
+.form__note {
+  margin: 0;
+  color: var(--color-chrome);
+  font-size: var(--text-sm);
+}
+
+.form__error {
+  margin: 0;
+  color: var(--color-neon);
+  font-weight: 700;
+}
+
+.form .button {
+  justify-self: start;
+}
+
+/* Honeypot: off screen for people, present for bots */
+.form__trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.button--danger {
+  background: transparent;
+  border-color: var(--color-neon);
+  color: var(--color-neon);
+}
+
+.button--danger:hover {
+  background: var(--color-neon);
+  color: var(--color-neon-ink);
+}
+
+/* Notices */
+.notice {
+  margin: 0 0 var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border-left: 6px solid var(--color-ink);
+  background: var(--color-paper);
+  max-width: var(--measure);
+}
+
+.notice--error {
+  border-left-color: var(--color-neon);
+}
+
+.notice--ok {
+  border-left-color: var(--color-board);
+}
+
+/* Development outbox */
+.outbox__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.outbox__table th,
+.outbox__table td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.outbox__body {
+  overflow-wrap: anywhere;
+}
