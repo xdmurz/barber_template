@@ -88,6 +88,34 @@ AccessLog         who opened which personal data, and when
 **Time:** all datetimes are stored in UTC and displayed in `Europe/Warsaw`. Slot math must
 handle DST transitions.
 
+## Content and media (stage 1)
+
+- **Bilingual fields:** one column per language (`name_pl`, `name_en`) and a `Translated`
+  attribute (`name`) that returns the active language, falling back to Polish. No extra
+  dependency; adding a language means adding columns.
+- **SiteSettings** is a single row (pk = 1); reading it never writes. It is exposed to all
+  templates as `site` by a context processor.
+- **Uploaded images** (hero, map, barbers, gallery) are re-encoded to WebP at most 2000 px,
+  without EXIF/GPS or other metadata, under random file names; old files are deleted when
+  replaced or when the object is deleted. Max upload 8 MB. In development Django serves
+  `MEDIA_ROOT`; in production the reverse proxy does (stage 6).
+- **Map:** a static image by default. An interactive map (OpenStreetMap or Google embed
+  links only, checked by an allowlist) is inserted by `static/js/map.js` after a click; only
+  that page's CSP gets `frame-src` for the provider's origin (`response.csp_update`).
+- **SEO:** Schema.org `HairSalon` JSON-LD (escaped like `json_script`), canonical, OpenGraph,
+  hreflang + `x-default`, `sitemap.xml` with alternates, `robots.txt` (admin path not listed).
+- `manage.py seed_demo` fills demo content with generated images (no downloads).
+
+### Visual design
+
+Direction: a Polish neighbourhood barbershop rather than a generic dark "luxury" theme.
+Pale mint wall tiles as the page, bottle-green ink, a dark-green price board ("cennik") with
+dotted leaders as the signature element, barbers in arched mirror frames, and the red of an
+old neon "Fryzjer" sign reserved for actions. Display type is Big Shoulders Display (OFL,
+self-hosted woff2 subset with Polish glyphs, licence in `static/fonts/`); body text uses the
+system font. One motion only: the shop name lights up once like a neon tube (disabled with
+`prefers-reduced-motion`). Rebranding means editing `static/css/tokens.css` only.
+
 ## Slot calculation (`apps/scheduling/slots.py`)
 
 Working hours → minus exceptions and breaks → minus existing bookings with buffer → cut with
@@ -169,7 +197,7 @@ In the architecture:
 | 2. Scheduling and slots | `WorkingHours`, `ScheduleException`, `slots.py` fully unit-tested; `GET /api/slots` | Correct slots with hours, breaks and buffers |
 | 3. Booking and SMS code (MVP core) | Wizard (works without JS); `Booking` with exclusion constraint and hold; verification with limits and +48; SMSAPI, SMTP email with `.ics`; manage page by token; `Consent`; legal pages; Playwright e2e | A client can book, verify by code, get confirmation and cancel; SMS and email checkable via outbox page, Mailpit and test-send commands |
 | 4. Staff | Day calendar `/staff/`, owner/barber roles, manual booking; `completed` / `no_show`; masked phones, `AccessLog`, 2FA; staff notifications | The shop runs fully on the system |
-| 5. Reminders and privacy | cron `send_reminders` (24 h, 2 h), `expire_holds`, `apply_retention`; export and anonymization; `docs/privacy.md` | Fewer no-shows; RODO compliance |
+| 5. Reminders and privacy | cron `send_reminders` (24 h, 2 h), `expire_holds`, `apply_retention`, `cleanup_media` (orphaned uploads left by rolled-back transactions); export and anonymization; `docs/privacy.md` | Fewer no-shows; RODO compliance |
 | 6. Deployment | Caddy, Gunicorn, WhiteNoise, encrypted backups, error monitoring; `docs/deployment.md`, `docs/customization.md` | Template deployable for a new shop |
 
 Later (outside the MVP): Google review request after a visit, Booksy CSV import, cookieless

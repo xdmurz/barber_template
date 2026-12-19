@@ -16,28 +16,42 @@ Open http://localhost:8000/ (redirects to `/pl/`; English at `/en/`).
 On Linux, run as your own user so files written into the project folder stay yours:
 `HOST_UID=$(id -u) HOST_GID=$(id -g) docker compose up --build`.
 
-## Running tests
+## Demo content and admin
 
 ```bash
-docker compose up -d db
-cp .env.example .env          # then set DJANGO_SECRET_KEY
-uv sync
-uv run python manage.py compilemessages --ignore=.venv   # requires GNU gettext
-uv run pytest
+docker compose exec web python manage.py seed_demo          # services, barbers, gallery, map
+docker compose exec web python manage.py seed_demo --reset  # replace existing demo content
+docker compose exec web python manage.py createsuperuser
 ```
 
-Or inside the container: `docker compose run --rm web pytest`.
+The admin is at http://localhost:8000/admin/ in development (`DJANGO_ADMIN_URL` sets the
+path; production refuses the default). Everything on the landing page is edited there:
+**Site settings** (name, texts, contacts, opening hours, map), **Services**, **Barbers**
+and **Gallery**. Each text has a Polish and an English field; an empty English field shows
+the Polish text.
+
+## Running tests
+
+Run them in the container (no GNU gettext needed on the host):
+
+```bash
+docker compose up -d
+docker compose exec web sh -c "python manage.py compilemessages --ignore=.venv && pytest -q -p no:cacheprovider"
+```
+
+The full list of checks every stage must pass is in [docs/PROGRESS.md](docs/PROGRESS.md).
 
 ## Translations
 
 Source strings are English; Polish is the default language.
 
 ```bash
-uv run python manage.py makemessages -l pl -l en --ignore=.venv
-# edit locale/*/LC_MESSAGES/django.po
-uv run python manage.py compilemessages --ignore=.venv
+docker compose exec web python manage.py makemessages -l pl -l en --ignore=.venv --no-obsolete
+# edit locale/pl/LC_MESSAGES/django.po (no "fuzzy" entries may stay)
+docker compose exec web python manage.py compilemessages --ignore=.venv
 ```
 
 ## Documentation
 
+- [docs/PROGRESS.md](docs/PROGRESS.md): current status, how to resume, checks to run.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): architecture, decisions and roadmap.

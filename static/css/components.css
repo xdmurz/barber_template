@@ -1,0 +1,402 @@
+/* Landing page. Colours, type and spacing come from tokens.css. */
+
+/* Section navigation in the header */
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+}
+
+.site-nav a {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* Buttons: the red of the sign is kept for actions only */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-neon);
+  border-radius: var(--radius-small);
+  background: var(--color-neon);
+  color: var(--color-neon-ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover {
+  color: var(--color-neon-ink);
+  background: #a81f17;
+  border-color: #a81f17;
+}
+
+.button--quiet {
+  background: transparent;
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+}
+
+.button--quiet:hover {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-paper);
+}
+
+/* Tile texture: used where a photo is missing */
+.tiles {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(var(--color-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--color-line) 1px, transparent 1px);
+  background-size: 2rem 2rem;
+  background-position: -1px -1px;
+}
+
+/* ---------- Opening: the shop's sign ---------- */
+.sign {
+  padding-block: var(--space-6) var(--space-7);
+}
+
+.sign__grid {
+  display: grid;
+  gap: var(--space-5);
+  align-items: end;
+}
+
+@media (min-width: 56rem) {
+  .sign__grid {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+.sign__name {
+  margin: 0;
+  font-size: var(--text-hero);
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  animation: neon-on 1.4s steps(1, end) 0.2s both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sign__name {
+    animation: none;
+  }
+}
+
+.sign__tagline {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-md);
+  color: var(--color-chrome);
+}
+
+.sign__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+}
+
+.sign__mirror {
+  margin: 0;
+  width: min(100%, 26rem);
+  justify-self: end;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-arch);
+  overflow: hidden;
+  border: 6px solid var(--color-paper);
+  outline: 1px solid var(--color-line);
+}
+
+.sign__mirror img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* A sign tube warming up: one flicker on load, then steady. */
+@keyframes neon-on {
+  0% {
+    opacity: 0.15;
+  }
+  12% {
+    opacity: 1;
+  }
+  18% {
+    opacity: 0.3;
+  }
+  30% {
+    opacity: 1;
+  }
+  36% {
+    opacity: 0.55;
+  }
+  44%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* ---------- Sections ---------- */
+.section {
+  padding-block: var(--space-7);
+}
+
+.section__title {
+  margin: 0 0 var(--space-5);
+  font-size: var(--text-xl);
+}
+
+/* About: heading and text side by side */
+.about {
+  display: grid;
+  gap: var(--space-3) var(--space-5);
+}
+
+@media (min-width: 48rem) {
+  .about {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+.about .section__title {
+  margin: 0;
+}
+
+.about__text p {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-md);
+}
+
+/* ---------- Price board: the memorable piece ---------- */
+.board {
+  background: var(--color-board);
+  color: var(--color-board-ink);
+  padding: var(--space-5) var(--space-4);
+  border-radius: var(--radius-small);
+  box-shadow: inset 0 0 0 6px #17302a;
+}
+
+@media (min-width: 48rem) {
+  .board {
+    padding: var(--space-6);
+  }
+}
+
+.board .section__title {
+  color: var(--color-board-ink);
+}
+
+.board__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-4) var(--space-6);
+}
+
+@media (min-width: 56rem) {
+  .board__list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.board__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.board__name {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+/* Dotted leader: ties the service to its price, as on a printed price list */
+.board__leader {
+  flex: 1;
+  min-width: var(--space-4);
+  border-bottom: 2px dotted rgb(238 244 240 / 0.45);
+  transform: translateY(-0.3em);
+}
+
+.board__price {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.board__details {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: rgb(238 244 240 / 0.75);
+}
+
+.board__details p {
+  margin: 0;
+}
+
+.board__duration {
+  white-space: nowrap;
+}
+
+/* ---------- Barbers ---------- */
+.barbers {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: var(--space-5) var(--space-4);
+}
+
+.barbers__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-arch);
+  border: 6px solid var(--color-paper);
+  outline: 1px solid var(--color-line);
+}
+
+.barbers__photo--empty {
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display);
+  font-size: 6rem;
+  font-weight: 900;
+  color: var(--color-line);
+}
+
+.barbers__name {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--text-lg);
+}
+
+.barbers__bio {
+  margin: 0;
+  color: var(--color-chrome);
+}
+
+/* ---------- Gallery: tight grid, like tiles ---------- */
+.gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(11rem, 45%), 1fr));
+  gap: 4px;
+}
+
+.gallery img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+
+/* ---------- Find us ---------- */
+.visit {
+  display: grid;
+  gap: var(--space-5);
+}
+
+@media (min-width: 56rem) {
+  .visit {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+.visit__address {
+  font-style: normal;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: var(--space-4);
+}
+
+.visit__links,
+.visit__hours {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.visit__links a {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.visit__subtitle {
+  margin: var(--space-5) 0 var(--space-3);
+  font-size: var(--text-md);
+}
+
+.visit__hours li {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.map {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.map__image,
+.map__frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  border: 6px solid var(--color-paper);
+  outline: 1px solid var(--color-line);
+  object-fit: cover;
+}
+
+.map__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.map__note {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-chrome);
+  font-size: var(--text-sm);
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+}
+
+[hidden] {
+  display: none !important;
+}

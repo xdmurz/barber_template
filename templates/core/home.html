@@ -1,9 +1,160 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load static i18n formatting %}
+
+{% block seo %}
+  <link rel="canonical" href="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ site.name }}">
+  {% if site.tagline %}<meta property="og:description" content="{{ site.tagline }}">{% endif %}
+  <meta property="og:url" content="{{ request.scheme }}://{{ request.get_host }}{{ request.path }}">
+  {% if site.hero_image %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ site.hero_image.url }}">{% endif %}
+  {% jsonld jsonld_data %}
+{% endblock %}
+
+{% block nav %}
+<nav class="site-nav" aria-label="{% translate "Sections" %}">
+  {% if services %}<a href="#services">{% translate "Price list" %}</a>{% endif %}
+  {% if barbers %}<a href="#team">{% translate "Barbers" %}</a>{% endif %}
+  {% if gallery %}<a href="#gallery">{% translate "Gallery" %}</a>{% endif %}
+  {% if site.has_contact_details %}<a href="#contact">{% translate "Find us" %}</a>{% endif %}
+</nav>
+{% endblock %}
 
 {% block content %}
-<section class="hero">
-  <h1 class="hero__title">{% translate "Your barbershop" %}</h1>
-  <p class="hero__lead">{% translate "Book your haircut online in a few clicks." %}</p>
+<section class="sign" aria-labelledby="shop-name">
+  <div class="container sign__grid">
+    <div>
+      <h1 id="shop-name" class="sign__name">{{ site.name }}</h1>
+      <p class="sign__tagline">{% if site.tagline %}{{ site.tagline }}{% else %}{% translate "Book your haircut online in a few clicks." %}{% endif %}</p>
+      <div class="sign__actions">
+        {% if site.phone %}<a class="button" href="tel:{{ site.phone }}">{% translate "Call to book" %}</a>{% endif %}
+        {% if services %}<a class="button button--quiet" href="#services">{% translate "See prices" %}</a>{% endif %}
+      </div>
+    </div>
+    <figure class="sign__mirror{% if not site.hero_image %} tiles{% endif %}">
+      {% if site.hero_image %}<img src="{{ site.hero_image.url }}" alt="" fetchpriority="high">{% endif %}
+    </figure>
+  </div>
 </section>
+
+{% if site.about %}
+<section class="section" aria-labelledby="about-title">
+  <div class="container about">
+    <h2 id="about-title" class="section__title">{% translate "About us" %}</h2>
+    <div class="about__text">{{ site.about|linebreaks }}</div>
+  </div>
+</section>
+{% endif %}
+
+{% if services %}
+<section id="services" class="section" aria-labelledby="services-title">
+  <div class="container">
+    <div class="board">
+      <h2 id="services-title" class="section__title">{% translate "Price list" %}</h2>
+      <ul class="board__list">
+        {% for service in services %}
+        <li>
+          <div class="board__row">
+            <h3 class="board__name">{{ service.name }}</h3>
+            <span class="board__leader" aria-hidden="true"></span>
+            <span class="board__price">{% if service.price_is_from %}{% blocktranslate with price=service.price_pln|pln %}from {{ price }}{% endblocktranslate %}{% else %}{{ service.price_pln|pln }}{% endif %}</span>
+          </div>
+          <div class="board__details">
+            {% if service.description %}<p>{{ service.description }}</p>{% else %}<span></span>{% endif %}
+            <span class="board__duration">{% blocktranslate count minutes=service.duration_min %}{{ minutes }} min{% plural %}{{ minutes }} min{% endblocktranslate %}</span>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if barbers %}
+<section id="team" class="section" aria-labelledby="team-title">
+  <div class="container">
+    <h2 id="team-title" class="section__title">{% translate "Barbers" %}</h2>
+    <ul class="barbers">
+      {% for barber in barbers %}
+      <li>
+        {% if barber.photo %}
+          <img class="barbers__photo" src="{{ barber.photo.url }}" alt="{{ barber.display_name }}" loading="lazy" width="480" height="600">
+        {% else %}
+          <div class="barbers__photo barbers__photo--empty tiles" aria-hidden="true">{{ barber.display_name|slice:":1" }}</div>
+        {% endif %}
+        <h3 class="barbers__name">{{ barber.display_name }}</h3>
+        {% if barber.bio %}<p class="barbers__bio">{{ barber.bio }}</p>{% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if gallery %}
+<section id="gallery" class="section" aria-labelledby="gallery-title">
+  <div class="container">
+    <h2 id="gallery-title" class="section__title">{% translate "Gallery" %}</h2>
+    <ul class="gallery">
+      {% for item in gallery %}
+      <li><img src="{{ item.image.url }}" alt="{{ item.alt }}" loading="lazy" width="600" height="600"></li>
+      {% endfor %}
+    </ul>
+  </div>
+</section>
+{% endif %}
+
+{% if site.has_contact_details %}
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="container visit">
+    <div>
+      <h2 id="contact-title" class="section__title">{% translate "Find us" %}</h2>
+      {% if site.street or site.city %}
+      <address class="visit__address">
+        {% if site.street %}{{ site.street }}<br>{% endif %}
+        {{ site.postal_code }} {{ site.city }}
+      </address>
+      {% endif %}
+      {% if site.phone or site.email or site.facebook_url or site.instagram_url %}
+      <ul class="visit__links">
+        {% if site.phone %}<li><a href="tel:{{ site.phone }}">{{ site.phone|phone_display }}</a></li>{% endif %}
+        {% if site.email %}<li><a href="mailto:{{ site.email }}">{{ site.email }}</a></li>{% endif %}
+        {% if site.facebook_url %}<li><a href="{{ site.facebook_url }}" rel="noopener noreferrer" target="_blank">Facebook</a></li>{% endif %}
+        {% if site.instagram_url %}<li><a href="{{ site.instagram_url }}" rel="noopener noreferrer" target="_blank">Instagram</a></li>{% endif %}
+      </ul>
+      {% endif %}
+      {% if site.opening_hours_lines %}
+      <h3 class="visit__subtitle">{% translate "Opening hours" %}</h3>
+      <ul class="visit__hours">
+        {% for line in site.opening_hours_lines %}<li>{{ line }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+
+    {% if site.map_image or site.map_embed_url or site.map_link_url %}
+    <div class="map" data-map>
+      {% if site.map_image %}
+        <img class="map__image" src="{{ site.map_image.url }}" alt="{% translate "Map showing the shop's location" %}" loading="lazy">
+      {% endif %}
+      <div class="map__actions">
+        {% if site.map_embed_url %}
+          <button type="button" class="button" data-map-embed="{{ site.map_embed_url }}" data-map-title="{% translate "Map showing the shop's location" %}" hidden>{% translate "Show interactive map" %}</button>
+        {% endif %}
+        {% if site.map_link_url %}
+          <a class="button button--quiet" href="{{ site.map_link_url }}" rel="noopener noreferrer" target="_blank">{% translate "Open in maps" %}</a>
+        {% endif %}
+        {% if site.map_embed_url %}
+          <p class="map__note">{% translate "The interactive map is loaded from an external provider only after you click; the provider will see your IP address." %}</p>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if site.map_embed_url %}<script src="{% static 'js/map.js' %}" defer></script>{% endif %}
 {% endblock %}

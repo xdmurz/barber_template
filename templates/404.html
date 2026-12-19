@@ -5,8 +5,10 @@
 
 {% block content %}
 <section class="hero">
-  <h1 class="hero__title">{% translate "Page not found" %}</h1>
-  <p class="hero__lead">{% translate "The page you are looking for does not exist or has been moved." %}</p>
-  <p><a href="{% url 'core:home' %}">{% translate "Go to the home page" %}</a></p>
+  <div class="container">
+    <h1 class="hero__title">{% translate "Page not found" %}</h1>
+    <p class="hero__lead">{% translate "The page you are looking for does not exist or has been moved." %}</p>
+    <p><a href="{% url 'core:home' %}">{% translate "Go to the home page" %}</a></p>
+  </div>
 </section>
 {% endblock %}

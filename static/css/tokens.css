@@ -1,27 +1,62 @@
 /*
  * Design tokens: the only file a shop needs to edit to rebrand the template.
- * Fonts are self-hosted (privacy by default): drop .woff2 files in static/fonts/
- * and declare them here with @font-face; until then a system font stack is used.
+ *
+ * Direction: a Polish neighbourhood barbershop. Pale mint wall tiles, bottle-green
+ * ink, a dark-green price board and the red of an old neon "Fryzjer" sign.
+ * Fonts are self-hosted (privacy by default): no requests to font CDNs.
  */
+@font-face {
+  font-family: "Big Shoulders Display";
+  src: url("../fonts/BigShouldersDisplay-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --color-bg: #111111;
-  --color-surface: #1c1c1c;
-  --color-text: #f2f2f2;
-  --color-text-muted: #a3a3a3;
-  --color-accent: #c8a165;
-  --color-accent-contrast: #111111;
-  --color-border: #2e2e2e;
-  --color-focus: #ffd38a;
+  /* Palette */
+  --color-tile: #e3ece6; /* page background: wall tiles */
+  --color-paper: #f7faf8; /* raised surfaces */
+  --color-ink: #14302a; /* text */
+  --color-chrome: #56685f; /* secondary text (AA on tile and paper) */
+  --color-line: #b9c9c0; /* tile grout, dividers */
+  --color-board: #1d3b34; /* price board */
+  --color-board-ink: #eef4f0; /* text on the board */
+  --color-neon: #c8261d; /* sign red: calls to action */
+  --color-neon-ink: #ffffff;
+  --color-focus: #c8261d;
 
+  /* Legacy aliases used by shared templates (404/500) */
+  --color-bg: var(--color-tile);
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-chrome);
+  --color-accent: var(--color-neon);
+  --color-accent-contrast: var(--color-neon-ink);
+  --color-border: var(--color-line);
+  --color-surface: var(--color-paper);
+
+  /* Type */
+  --font-display: "Big Shoulders Display", "Arial Narrow", "Roboto Condensed", sans-serif-condensed,
+    sans-serif;
   --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-heading: var(--font-body);
+  --font-heading: var(--font-display);
+  --text-sm: 0.875rem;
+  --text-base: 1.0625rem;
+  --text-md: 1.25rem;
+  --text-lg: 1.75rem;
+  --text-xl: clamp(2.25rem, 5vw, 3.5rem);
+  --text-hero: clamp(4rem, 13vw, 10rem);
 
-  --radius: 0.5rem;
+  /* Shape and space */
+  --radius-small: 4px;
+  --radius-arch: 999px 999px 6px 6px; /* the barber's mirror */
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 1rem;
   --space-4: 1.5rem;
   --space-5: 2.5rem;
   --space-6: 4rem;
+  --space-7: 6rem;
   --container: 72rem;
+  --measure: 38rem;
 }

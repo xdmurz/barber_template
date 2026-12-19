@@ -1,12 +1,17 @@
 from django.conf import settings
 from django.conf.urls.i18n import i18n_patterns
+from django.conf.urls.static import static
 from django.contrib import admin
+from django.contrib.sitemaps.views import sitemap
 from django.urls import include, path
 
-from apps.core.views import healthz
+from apps.core.sitemaps import StaticViewSitemap
+from apps.core.views import healthz, robots_txt
 
 urlpatterns = [
     path("healthz", healthz, name="healthz"),
+    path("robots.txt", robots_txt, name="robots_txt"),
+    path("sitemap.xml", sitemap, {"sitemaps": {"pages": StaticViewSitemap}}, name="sitemap"),
     path(settings.ADMIN_URL, admin.site.urls),
 ]
 
@@ -14,3 +19,7 @@ urlpatterns += i18n_patterns(
     path("", include("apps.core.urls")),
     prefix_default_language=True,
 )
+
+if settings.DEBUG:
+    # Development only; in production the reverse proxy serves MEDIA_ROOT (stage 6).
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

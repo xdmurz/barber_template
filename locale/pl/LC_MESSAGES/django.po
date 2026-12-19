@@ -3,31 +3,293 @@ msgid ""
 msgstr ""
 "Project-Id-Version: barber_template\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-18 23:19+0100\n"
+"POT-Creation-Date: 2026-12-19 11:51+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
-"|| n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: config/settings/base.py:84
+#: apps/catalog/admin.py:14 apps/catalog/admin.py:35 apps/core/admin.py:18
+#: config/settings/base.py:87
 msgid "Polish"
 msgstr "Polski"
 
-#: config/settings/base.py:85
+#: apps/catalog/admin.py:15 apps/catalog/admin.py:36 apps/core/admin.py:19
+#: config/settings/base.py:88
 msgid "English"
 msgstr "Angielski"
 
-#: templates/404.html:4 templates/404.html:8
+#: apps/catalog/apps.py:8
+msgid "Catalog"
+msgstr "Katalog"
+
+#: apps/catalog/models.py:21
+msgid "name (Polish)"
+msgstr "nazwa (po polsku)"
+
+#: apps/catalog/models.py:22
+msgid "name (English)"
+msgstr "nazwa (po angielsku)"
+
+#: apps/catalog/models.py:23 apps/core/models.py:144
+msgid "description (Polish)"
+msgstr "opis (po polsku)"
+
+#: apps/catalog/models.py:24 apps/core/models.py:148
+msgid "description (English)"
+msgstr "opis (po angielsku)"
+
+#: apps/catalog/models.py:26
+msgid "duration (minutes)"
+msgstr "czas trwania (minuty)"
+
+#: apps/catalog/models.py:29
+msgid "price (PLN)"
+msgstr "cena (zł)"
+
+#: apps/catalog/models.py:32
+msgid "price “from”"
+msgstr "cena „od”"
+
+#: apps/catalog/models.py:32
+msgid "Show the price as a starting price."
+msgstr "Pokaż cenę jako cenę początkową."
+
+#: apps/catalog/models.py:34 apps/catalog/models.py:67
+msgid "active"
+msgstr "aktywny"
+
+#: apps/catalog/models.py:35 apps/catalog/models.py:68 apps/core/models.py:150
+msgid "order"
+msgstr "kolejność"
+
+#: apps/catalog/models.py:44 apps/catalog/models.py:100
+msgid "service"
+msgstr "usługa"
+
+#: apps/catalog/models.py:45 apps/catalog/models.py:78
+msgid "services"
+msgstr "usługi"
+
+#: apps/catalog/models.py:61
+msgid "display name"
+msgstr "wyświetlana nazwa"
+
+#: apps/catalog/models.py:63
+msgid "photo"
+msgstr "zdjęcie"
+
+#: apps/catalog/models.py:65
+msgid "bio (Polish)"
+msgstr "opis (po polsku)"
+
+#: apps/catalog/models.py:66
+msgid "bio (English)"
+msgstr "opis (po angielsku)"
+
+#: apps/catalog/models.py:71
+msgid "staff account"
+msgstr "konto pracownika"
+
+#: apps/catalog/models.py:89 apps/catalog/models.py:99
+msgid "barber"
+msgstr "barber"
+
+#: apps/catalog/models.py:90
+msgid "barbers"
+msgstr "barberzy"
+
+#: apps/catalog/models.py:102
+msgid "own duration (minutes)"
+msgstr "własny czas trwania (minuty)"
+
+#: apps/catalog/models.py:105
+msgid "own price (PLN)"
+msgstr "własna cena (zł)"
+
+#: apps/catalog/models.py:114
+msgid "barber's service"
+msgstr "usługa barbera"
+
+#: apps/catalog/models.py:115
+msgid "barber's services"
+msgstr "usługi barbera"
+
+#: apps/core/admin.py:20
+msgid "Contact"
+msgstr "Kontakt"
+
+#: apps/core/admin.py:21
+msgid "Social media"
+msgstr "Media społecznościowe"
+
+#: apps/core/admin.py:23
+msgid "Map"
+msgstr "Mapa"
+
+#: apps/core/images.py:46
+#, python-format
+msgid "The image is too large (maximum %(mb)d MB)."
+msgstr "Obraz jest za duży (maksymalnie %(mb)d MB)."
+
+#: apps/core/images.py:62 apps/core/images.py:74
+msgid "Upload a valid image."
+msgstr "Prześlij prawidłowy obraz."
+
+#: apps/core/images.py:79
+#, python-format
+msgid "The image has too many pixels (maximum %(mp)d megapixels)."
+msgstr "Obraz ma za dużo pikseli (maksymalnie %(mp)d megapikseli)."
+
+#: apps/core/models.py:13
+msgid "Enter the phone number in international format, e.g. +48123456789."
+msgstr "Podaj numer telefonu w formacie międzynarodowym, np. +48123456789."
+
+#: apps/core/models.py:15
+msgid "Use the format 00-000."
+msgstr "Użyj formatu 00-000."
+
+#: apps/core/models.py:38
+msgid ""
+"Use an embed link from OpenStreetMap (Share → HTML) or Google Maps (Embed a "
+"map)."
+msgstr ""
+"Użyj linku do osadzenia z OpenStreetMap (Udostępnij → HTML) lub Google Maps "
+"(Umieść mapę)."
+
+#: apps/core/models.py:47
+msgid "shop name"
+msgstr "nazwa salonu"
+
+#: apps/core/models.py:48
+msgid "tagline (Polish)"
+msgstr "hasło (po polsku)"
+
+#: apps/core/models.py:49
+msgid "tagline (English)"
+msgstr "hasło (po angielsku)"
+
+#: apps/core/models.py:50
+msgid "about (Polish)"
+msgstr "o nas (po polsku)"
+
+#: apps/core/models.py:51
+msgid "about (English)"
+msgstr "o nas (po angielsku)"
+
+#: apps/core/models.py:53
+msgid "street and number"
+msgstr "ulica i numer"
+
+#: apps/core/models.py:55
+msgid "postal code"
+msgstr "kod pocztowy"
+
+#: apps/core/models.py:57
+msgid "city"
+msgstr "miasto"
+
+#: apps/core/models.py:58
+msgid "phone"
+msgstr "telefon"
+
+#: apps/core/models.py:59
+msgid "email"
+msgstr "e-mail"
+
+#: apps/core/models.py:61
+msgid "opening hours (Polish)"
+msgstr "godziny otwarcia (po polsku)"
+
+#: apps/core/models.py:61
+msgid "One line per row, e.g. Mon–Fri 9–19."
+msgstr "Jeden wiersz na linię, np. Pn–Pt 9–19."
+
+#: apps/core/models.py:63
+msgid "opening hours (English)"
+msgstr "godziny otwarcia (po angielsku)"
+
+#: apps/core/models.py:65
+msgid "Facebook page"
+msgstr "strona na Facebooku"
+
+#: apps/core/models.py:66
+msgid "Instagram profile"
+msgstr "profil na Instagramie"
+
+#: apps/core/models.py:69
+msgid "hero image"
+msgstr "zdjęcie główne"
+
+#: apps/core/models.py:75
+msgid "latitude"
+msgstr "szerokość geograficzna"
+
+#: apps/core/models.py:78
+msgid "longitude"
+msgstr "długość geograficzna"
+
+#: apps/core/models.py:81
+msgid "static map image"
+msgstr "statyczny obraz mapy"
+
+#: apps/core/models.py:85
+msgid ""
+"Shown by default instead of an interactive map: no third-party requests."
+msgstr ""
+"Wyświetlany domyślnie zamiast interaktywnej mapy: bez zapytań do stron "
+"trzecich."
+
+#: apps/core/models.py:88
+msgid "link to the map"
+msgstr "link do mapy"
+
+#: apps/core/models.py:88
+msgid "Opens the shop's location in a new tab."
+msgstr "Otwiera lokalizację salonu w nowej karcie."
+
+#: apps/core/models.py:91
+msgid "interactive map embed link"
+msgstr "link do osadzenia interaktywnej mapy"
+
+#: apps/core/models.py:95
+msgid "Loaded only after the visitor clicks “Show interactive map”."
+msgstr "Ładowana dopiero po kliknięciu „Pokaż interaktywną mapę”."
+
+#: apps/core/models.py:105 apps/core/models.py:106
+msgid "site settings"
+msgstr "ustawienia strony"
+
+#: apps/core/models.py:141
+msgid "image"
+msgstr "obraz"
+
+#: apps/core/models.py:146
+msgid "Short description for screen readers and search engines."
+msgstr "Krótki opis dla czytników ekranu i wyszukiwarek."
+
+#: apps/core/models.py:149
+msgid "visible"
+msgstr "widoczny"
+
+#: apps/core/models.py:158
+msgid "gallery image"
+msgstr "zdjęcie w galerii"
+
+#: apps/core/models.py:159
+msgid "gallery"
+msgstr "galeria"
+
+#: templates/404.html:4 templates/404.html:9
 msgid "Page not found"
 msgstr "Nie znaleziono strony"
 
-#: templates/404.html:9
+#: templates/404.html:10
 msgid "The page you are looking for does not exist or has been moved."
 msgstr "Strona, której szukasz, nie istnieje lub została przeniesiona."
 
-#: templates/404.html:10 templates/500.html:17
+#: templates/404.html:11 templates/500.html:17
 msgid "Go to the home page"
 msgstr "Przejdź na stronę główną"
 
@@ -43,22 +305,83 @@ msgstr "Coś poszło nie tak"
 msgid "Please try again in a moment."
 msgstr "Spróbuj ponownie za chwilę."
 
-#: templates/base.html:7 templates/base.html:21 templates/base.html:40
-msgid "Barbershop"
-msgstr "Barbershop"
-
-#: templates/base.html:8 templates/core/home.html:7
+#: templates/base.html:8 templates/core/home.html:28
 msgid "Book your haircut online in a few clicks."
 msgstr "Umów się na strzyżenie online w kilka kliknięć."
 
-#: templates/base.html:18
+#: templates/base.html:21
 msgid "Skip to content"
 msgstr "Przejdź do treści"
 
-#: templates/base.html:22
+#: templates/base.html:26
 msgid "Language"
 msgstr "Język"
 
-#: templates/core/home.html:6
-msgid "Your barbershop"
-msgstr "Twój barbershop"
+#: templates/core/home.html:15
+msgid "Sections"
+msgstr "Sekcje"
+
+#: templates/core/home.html:16 templates/core/home.html:53
+msgid "Price list"
+msgstr "Cennik"
+
+#: templates/core/home.html:17 templates/core/home.html:77
+msgid "Barbers"
+msgstr "Barberzy"
+
+#: templates/core/home.html:18 templates/core/home.html:98
+msgid "Gallery"
+msgstr "Galeria"
+
+#: templates/core/home.html:19 templates/core/home.html:111
+msgid "Find us"
+msgstr "Jak do nas trafić"
+
+#: templates/core/home.html:30
+msgid "Call to book"
+msgstr "Zadzwoń i umów się"
+
+#: templates/core/home.html:31
+msgid "See prices"
+msgstr "Zobacz cennik"
+
+#: templates/core/home.html:43
+msgid "About us"
+msgstr "O nas"
+
+#: templates/core/home.html:60
+#, python-format
+msgid "from %(price)s"
+msgstr "od %(price)s"
+
+#: templates/core/home.html:64
+#, python-format
+msgid "%(minutes)s min"
+msgid_plural "%(minutes)s min"
+msgstr[0] "%(minutes)s min"
+msgstr[1] "%(minutes)s min"
+msgstr[2] "%(minutes)s min"
+
+#: templates/core/home.html:125
+msgid "Opening hours"
+msgstr "Godziny otwarcia"
+
+#: templates/core/home.html:135 templates/core/home.html:139
+msgid "Map showing the shop's location"
+msgstr "Mapa z lokalizacją salonu"
+
+#: templates/core/home.html:139
+msgid "Show interactive map"
+msgstr "Pokaż interaktywną mapę"
+
+#: templates/core/home.html:142
+msgid "Open in maps"
+msgstr "Otwórz w mapach"
+
+#: templates/core/home.html:145
+msgid ""
+"The interactive map is loaded from an external provider only after you "
+"click; the provider will see your IP address."
+msgstr ""
+"Interaktywna mapa ładuje się od zewnętrznego dostawcy dopiero po kliknięciu;"
+" dostawca zobaczy Twój adres IP."

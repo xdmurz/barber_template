@@ -20,7 +20,7 @@ def test_root_redirect_respects_accept_language(client):
 
 @pytest.mark.parametrize(
     ("lang", "headline"),
-    [("pl", "Twój barbershop"), ("en", "Your barbershop")],
+    [("pl", "Umów się na strzyżenie online"), ("en", "Book your haircut online")],
 )
 def test_home_renders_in_each_language(client, lang, headline):
     response = client.get(f"/{lang}/")
