@@ -4,23 +4,28 @@ This file says where the work stands and how to pick it up. It is written for a 
 or an AI assistant taking over without any earlier context. Read it first, then
 [ARCHITECTURE.md](ARCHITECTURE.md), which is the source of truth for the design and roadmap.
 
-_Last updated: 2026-12-19._
+_Last updated: 2026-12-19 (stage 2 committed; stage 3 next)._
 
 ## Current status
 
 | Stage | Status | Commit |
 |---|---|---|
 | 0. Skeleton | Done: reviewer PASS | `a0da481` |
-| 1. Catalog and landing (+ design pass) | Done: reviewer PASS (3 rounds), gatekeeper APPROVE | see `git log` ("Stage 1") |
-| 2. Scheduling and slots | In progress | — |
+| 1. Catalog and landing (+ design pass) | Done: reviewer PASS (3 rounds), gatekeeper APPROVE | `ee936fd` |
+| 2. Scheduling and slots | Done: reviewer PASS (3 rounds), gatekeeper APPROVE | `git log --grep "Stage 2"` |
 | 3. Booking and SMS code | Not started | — |
 | 4. Staff | Not started | — |
 | 5. Reminders and privacy | Not started | — |
 | 6. Deployment | Not started (hosting not chosen) | — |
 
-**Next step:** stage 2 (scheduling and slots) as described in ARCHITECTURE.md → Roadmap:
-`WorkingHours`, `ScheduleException`, `apps/scheduling/slots.py` with full unit tests
-(including DST days), `GET /api/slots`.
+**Next step:** stage 3 (booking and SMS code) as described in ARCHITECTURE.md → Roadmap:
+`apps/bookings` (Client, Booking with a PostgreSQL exclusion constraint against double
+booking, PhoneVerification, Consent, SMS outbox), the no-JS booking wizard, SMS OTP with
+limits, SMS/email backends you can check locally (`/dev/outbox/`, Mailpit), legal pages.
+`slots_view` and `days_view` must then pass a real `busy_provider` (bookings), not the
+`no_bookings` default.
+
+How to check stage 2 by hand: README → "Availability API".
 
 ## How the work is run
 
@@ -53,6 +58,10 @@ docker compose exec web python manage.py createsuperuser
 - Site: http://localhost:8000/ (redirects to `/pl/`; English at `/en/`)
 - Admin: http://localhost:8000/admin/
 - Health check: http://localhost:8000/healthz
+
+Upgrading a database seeded in stage 1: run `seed_demo --reset` once, otherwise there are no
+working hours and the site offers no slots. `--reset` does not remove shop-wide schedule
+exceptions (barber-specific ones go with the barbers); delete those in the admin if needed.
 
 ## Checks (all must pass before a stage is closed)
 
@@ -92,6 +101,10 @@ defaults; change them if the owner decides otherwise.
 - Landing design: "Polish neighbourhood barbershop" direction (mint tiles, bottle green,
   dark-green price board, neon red for actions; Big Shoulders Display, OFL, self-hosted).
   All colours and fonts are in `static/css/tokens.css`.
+- Polish public holidays close the shop by default (`BOOKING_CLOSED_ON_PUBLIC_HOLIDAYS`);
+  barbershops are not legally obliged to close, but most do.
+- Availability API has no rate limit yet: it is read-only and bounded (max 31 days per
+  request). Rate limits come with the write endpoints in stage 3.
 - Orphaned uploads left by rolled-back transactions: accepted for now; a `cleanup_media`
   command is planned in stage 5.
 - SMS provider SMSAPI.pl and SMTP email: no credentials yet. Stage 3 builds them behind
@@ -103,7 +116,8 @@ defaults; change them if the owner decides otherwise.
 - `/healthz` goes through `ALLOWED_HOSTS`; container healthchecks via `localhost` need care
   (stage 6).
 - Media files in production must be served by the reverse proxy (stage 6).
-- Opening hours are free text until working hours exist (stage 2).
+- `WorkingHours.end` must be after `start`: no shift ending at 24:00 and no overnight
+  shifts (fine for a barbershop).
 - `static/js/map.js` (click-to-load map) has no browser test yet; Playwright arrives in stage 3.
 
 ## If work stopped mid-stage

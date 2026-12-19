@@ -16,7 +16,7 @@
   {% if services %}<a href="#services">{% translate "Price list" %}</a>{% endif %}
   {% if barbers %}<a href="#team">{% translate "Barbers" %}</a>{% endif %}
   {% if gallery %}<a href="#gallery">{% translate "Gallery" %}</a>{% endif %}
-  {% if site.has_contact_details %}<a href="#contact">{% translate "Find us" %}</a>{% endif %}
+  {% if site.has_contact_details or weekly_hours %}<a href="#contact">{% translate "Find us" %}</a>{% endif %}
 </nav>
 {% endblock %}
 
@@ -105,7 +105,7 @@
 </section>
 {% endif %}
 
-{% if site.has_contact_details %}
+{% if site.has_contact_details or weekly_hours %}
 <section id="contact" class="section" aria-labelledby="contact-title">
   <div class="container visit">
     <div>
@@ -129,6 +129,13 @@
       <ul class="visit__hours">
         {% for line in site.opening_hours_lines %}<li>{{ line }}</li>{% endfor %}
       </ul>
+      {% elif weekly_hours %}
+      <h3 class="visit__subtitle">{% translate "Opening hours" %}</h3>
+      <dl class="visit__hours visit__hours--table">
+        {% for day, hours in weekly_hours %}
+        <div><dt>{{ day }}</dt><dd>{% if hours %}{{ hours }}{% else %}{% translate "closed" %}{% endif %}</dd></div>
+        {% endfor %}
+      </dl>
       {% endif %}
     </div>
 

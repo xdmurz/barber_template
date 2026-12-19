@@ -8,6 +8,8 @@ from django.views.decorators.http import require_GET
 from django.views.generic import TemplateView
 
 from apps.catalog.models import Barber, Service
+from apps.scheduling.models import Weekday
+from apps.scheduling.services import shop_opening_hours
 
 from .models import GalleryImage, SiteSettings
 from .seo import hair_salon_jsonld
@@ -23,13 +25,26 @@ class HomeView(TemplateView):
         site = SiteSettings.for_request(self.request)
         services = list(Service.objects.active())
         barbers = Barber.objects.active()
+        weekly = shop_opening_hours()
+        weekly_hours = []
+        if any(hours for _, hours in weekly):
+            weekly_hours = [
+                (Weekday(day).label, ", ".join(f"{s:%H:%M}–{e:%H:%M}" for s, e in hours))
+                for day, hours in weekly
+            ]
         context.update(
             site=site,
             services=services,
             barbers=barbers,
             gallery=GalleryImage.objects.filter(is_active=True),
+            weekly_hours=weekly_hours,
             jsonld_data=hair_salon_jsonld(
-                self.request, site, services, home_url=reverse("core:home")
+                self.request,
+                site,
+                services,
+                home_url=reverse("core:home"),
+                # Free-text hours win on the page, so don't publish different computed ones.
+                weekly=() if site.opening_hours_lines else weekly,
             ),
         )
         return context

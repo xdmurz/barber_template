@@ -136,6 +136,7 @@ class SiteSettings(SanitizedImagesMixin, models.Model):
 
     @property
     def opening_hours_lines(self) -> list[str]:
+        """Free-text hours; when empty, the page shows hours computed from the schedule."""
         return [line.strip() for line in self.opening_hours.splitlines() if line.strip()]
 
     @property

@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     "django.contrib.sitemaps",
     "apps.core",
     "apps.catalog",
+    "apps.scheduling",
 ]
 
 MIDDLEWARE = [
@@ -91,6 +92,17 @@ LOCALE_PATHS = [BASE_DIR / "locale"]
 USE_I18N = True
 USE_TZ = True
 TIME_ZONE = "Europe/Warsaw"  # Display timezone of the shop; all datetimes are stored in UTC.
+
+# --- Booking rules -----------------------------------------------------------
+# Slots start every BOOKING_SLOT_STEP_MIN minutes (aligned to the local clock), no sooner
+# than BOOKING_MIN_LEAD_TIME_MIN from now and at most BOOKING_MAX_DAYS_AHEAD days ahead.
+# BOOKING_BUFFER_MIN keeps that many free minutes around every booking.
+BOOKING_SLOT_STEP_MIN = env.int("BOOKING_SLOT_STEP_MIN", default=15)
+BOOKING_MIN_LEAD_TIME_MIN = env.int("BOOKING_MIN_LEAD_TIME_MIN", default=60)
+BOOKING_MAX_DAYS_AHEAD = env.int("BOOKING_MAX_DAYS_AHEAD", default=30)
+BOOKING_BUFFER_MIN = env.int("BOOKING_BUFFER_MIN", default=0)
+# Closed on Polish public holidays unless the shop enters its own hours for that date.
+BOOKING_CLOSED_ON_PUBLIC_HOLIDAYS = env.bool("BOOKING_CLOSED_ON_PUBLIC_HOLIDAYS", default=True)
 
 # --- Static files -----------------------------------------------------------
 STATIC_URL = "static/"

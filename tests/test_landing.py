@@ -128,7 +128,8 @@ def test_jsonld_omits_empty_fields(client):
 
 
 def test_landing_query_count(client, site, catalog, django_assert_max_num_queries):
-    with django_assert_max_num_queries(4):  # site settings, services, barbers, gallery
+    # site settings, services, barbers, gallery, working hours
+    with django_assert_max_num_queries(5):
         client.get("/pl/")
 
 

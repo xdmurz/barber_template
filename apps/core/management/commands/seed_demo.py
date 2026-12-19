@@ -3,6 +3,7 @@
 Images are generated with Pillow (no downloads, no third-party assets).
 """
 
+from datetime import time
 from decimal import Decimal
 from io import BytesIO
 
@@ -14,6 +15,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from apps.catalog.models import Barber, BarberService, Service
 from apps.core.models import GalleryImage, SiteSettings
+from apps.scheduling.models import WorkingHours
 
 SERVICES = [
     # name_pl, name_en, description_pl, description_en, minutes, price, from
@@ -82,6 +84,13 @@ BARBERS = [
     ),
     ("Marek", "Broda to jego żywioł.", "Beards are his thing.", (86, 104, 95)),
     ("Ola", "Precyzja i nowoczesne fryzury.", "Precision and modern styles.", (200, 38, 29)),
+]
+
+# Weekly hours per barber (index matches BARBERS): weekday → list of (start, end).
+HOURS = [
+    {d: [("09:00", "17:00")] for d in range(5)},
+    {**{d: [("10:00", "14:00"), ("14:30", "19:00")] for d in range(1, 5)}, 5: [("09:00", "15:00")]},
+    {**{d: [("11:00", "19:00")] for d in (0, 2, 4)}, 5: [("09:00", "15:00")]},
 ]
 
 GALLERY_COLORS = [
@@ -181,7 +190,7 @@ class Command(BaseCommand):
         if not settings.DEBUG and not force:
             raise CommandError("Demo data is meant for development. Use --force to run anyway.")
         if reset:
-            for model in (BarberService, Barber, Service, GalleryImage):
+            for model in (WorkingHours, BarberService, Barber, Service, GalleryImage):
                 model.objects.all().delete()  # image files go via the post_delete signal
         elif any(m.objects.exists() for m in (Service, Barber, GalleryImage)):
             self.stdout.write("Catalog already has data; use --reset to replace it.")
@@ -212,6 +221,14 @@ class Command(BaseCommand):
             barber.save()
             for service in services:
                 BarberService.objects.create(barber=barber, service=service)
+            for weekday, shifts in HOURS[i].items():
+                for start, end in shifts:
+                    WorkingHours.objects.create(
+                        barber=barber,
+                        weekday=weekday,
+                        start=time.fromisoformat(start),
+                        end=time.fromisoformat(end),
+                    )
         for i, (start, end) in enumerate(GALLERY_COLORS, start=1):
             item = GalleryImage(alt_pl=f"Fryzura {i}", alt_en=f"Haircut {i}", sort=i)
             item.image = gradient((600, 600), start, end)
@@ -236,8 +253,9 @@ class Command(BaseCommand):
         site.city = "Warszawa"
         site.phone = "+48000000000"
         site.email = "kontakt@example.pl"
-        site.opening_hours_pl = "Pn–Pt 9:00–19:00\nSb 9:00–15:00\nNd nieczynne"
-        site.opening_hours_en = "Mon–Fri 9:00–19:00\nSat 9:00–15:00\nSun closed"
+        # Opening hours are left empty: the page computes them from the barbers' schedules.
+        site.opening_hours_pl = ""
+        site.opening_hours_en = ""
         site.facebook_url = "https://www.facebook.com/"
         site.latitude = Decimal("52.229700")
         site.longitude = Decimal("21.012200")

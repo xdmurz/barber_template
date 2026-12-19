@@ -354,6 +354,27 @@
   font-size: var(--text-md);
 }
 
+.visit__hours--table {
+  margin: 0;
+}
+
+.visit__hours--table div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.visit__hours--table dt {
+  font-weight: 600;
+}
+
+.visit__hours--table dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .visit__hours li {
   padding-bottom: var(--space-2);
   border-bottom: 1px solid var(--color-line);

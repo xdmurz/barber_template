@@ -52,6 +52,7 @@ def test_prod_settings_load_with_safe_env(monkeypatch):
         {"DJANGO_ADMIN_URL": "EN/"},
         {"DJANGO_ADMIN_URL": "static/"},
         {"DJANGO_ADMIN_URL": "healthz/"},
+        {"DJANGO_ADMIN_URL": "api/"},
     ],
 )
 def test_prod_settings_reject_unsafe_env(monkeypatch, overrides):

@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: barber_template\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 11:51+0100\n"
+"POT-Creation-Date: 2026-12-19 12:13+0100\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -11,12 +11,12 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: apps/catalog/admin.py:14 apps/catalog/admin.py:35 apps/core/admin.py:18
-#: config/settings/base.py:87
+#: config/settings/base.py:88
 msgid "Polish"
 msgstr ""
 
 #: apps/catalog/admin.py:15 apps/catalog/admin.py:36 apps/core/admin.py:19
-#: config/settings/base.py:88
+#: config/settings/base.py:89
 msgid "English"
 msgstr ""
 
@@ -32,11 +32,11 @@ msgstr ""
 msgid "name (English)"
 msgstr ""
 
-#: apps/catalog/models.py:23 apps/core/models.py:144
+#: apps/catalog/models.py:23 apps/core/models.py:152
 msgid "description (Polish)"
 msgstr ""
 
-#: apps/catalog/models.py:24 apps/core/models.py:148
+#: apps/catalog/models.py:24 apps/core/models.py:156
 msgid "description (English)"
 msgstr ""
 
@@ -60,7 +60,7 @@ msgstr ""
 msgid "active"
 msgstr ""
 
-#: apps/catalog/models.py:35 apps/catalog/models.py:68 apps/core/models.py:150
+#: apps/catalog/models.py:35 apps/catalog/models.py:68 apps/core/models.py:158
 msgid "order"
 msgstr ""
 
@@ -93,6 +93,7 @@ msgid "staff account"
 msgstr ""
 
 #: apps/catalog/models.py:89 apps/catalog/models.py:99
+#: apps/scheduling/models.py:32 apps/scheduling/models.py:87
 msgid "barber"
 msgstr ""
 
@@ -257,24 +258,137 @@ msgstr ""
 msgid "site settings"
 msgstr ""
 
-#: apps/core/models.py:141
+#: apps/core/models.py:149
 msgid "image"
 msgstr ""
 
-#: apps/core/models.py:146
+#: apps/core/models.py:154
 msgid "Short description for screen readers and search engines."
 msgstr ""
 
-#: apps/core/models.py:149
+#: apps/core/models.py:157
 msgid "visible"
 msgstr ""
 
-#: apps/core/models.py:158
+#: apps/core/models.py:166
 msgid "gallery image"
 msgstr ""
 
-#: apps/core/models.py:159
+#: apps/core/models.py:167
 msgid "gallery"
+msgstr ""
+
+#: apps/scheduling/admin.py:31
+#, python-format
+msgid "Hours overlap on: %(days)s."
+msgstr ""
+
+#: apps/scheduling/admin.py:64
+msgid "for"
+msgstr ""
+
+#: apps/scheduling/admin.py:66 apps/scheduling/models.py:119
+msgid "Whole shop"
+msgstr ""
+
+#: apps/scheduling/apps.py:8
+msgid "Schedule"
+msgstr ""
+
+#: apps/scheduling/models.py:14
+msgid "Monday"
+msgstr ""
+
+#: apps/scheduling/models.py:15
+msgid "Tuesday"
+msgstr ""
+
+#: apps/scheduling/models.py:16
+msgid "Wednesday"
+msgstr ""
+
+#: apps/scheduling/models.py:17
+msgid "Thursday"
+msgstr ""
+
+#: apps/scheduling/models.py:18
+msgid "Friday"
+msgstr ""
+
+#: apps/scheduling/models.py:19
+msgid "Saturday"
+msgstr ""
+
+#: apps/scheduling/models.py:20
+msgid "Sunday"
+msgstr ""
+
+#: apps/scheduling/models.py:34
+msgid "day of the week"
+msgstr ""
+
+#: apps/scheduling/models.py:35 apps/scheduling/models.py:92
+msgid "from"
+msgstr ""
+
+#: apps/scheduling/models.py:36 apps/scheduling/models.py:93
+msgid "to"
+msgstr ""
+
+#: apps/scheduling/models.py:40 apps/scheduling/models.py:41
+msgid "working hours"
+msgstr ""
+
+#: apps/scheduling/models.py:60 apps/scheduling/models.py:130
+msgid "The end time must be later than the start time."
+msgstr ""
+
+#: apps/scheduling/models.py:70
+msgid "These hours overlap other hours on the same day."
+msgstr ""
+
+#: apps/scheduling/models.py:77
+msgid "Day off"
+msgstr ""
+
+#: apps/scheduling/models.py:78
+msgid "Different hours"
+msgstr ""
+
+#: apps/scheduling/models.py:79
+msgid "Break"
+msgstr ""
+
+#: apps/scheduling/models.py:88
+msgid "Leave empty for the whole shop (e.g. a public holiday)."
+msgstr ""
+
+#: apps/scheduling/models.py:90
+msgid "date"
+msgstr ""
+
+#: apps/scheduling/models.py:91
+msgid "type"
+msgstr ""
+
+#: apps/scheduling/models.py:94
+msgid "note"
+msgstr ""
+
+#: apps/scheduling/models.py:98
+msgid "schedule exception"
+msgstr ""
+
+#: apps/scheduling/models.py:99
+msgid "schedule exceptions"
+msgstr ""
+
+#: apps/scheduling/models.py:125
+msgid "A day off has no hours: leave “from” and “to” empty."
+msgstr ""
+
+#: apps/scheduling/models.py:128
+msgid "Enter both “from” and “to”."
 msgstr ""
 
 #: templates/404.html:4 templates/404.html:9
@@ -329,7 +443,7 @@ msgstr ""
 msgid "Gallery"
 msgstr ""
 
-#: templates/core/home.html:19 templates/core/home.html:111
+#: templates/core/home.html:19 templates/core/home.html:112
 msgid "Find us"
 msgstr ""
 
@@ -357,23 +471,27 @@ msgid_plural "%(minutes)s min"
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/core/home.html:125
+#: templates/core/home.html:128 templates/core/home.html:133
 msgid "Opening hours"
 msgstr ""
 
-#: templates/core/home.html:135 templates/core/home.html:139
+#: templates/core/home.html:136
+msgid "closed"
+msgstr ""
+
+#: templates/core/home.html:145 templates/core/home.html:149
 msgid "Map showing the shop's location"
 msgstr ""
 
-#: templates/core/home.html:139
+#: templates/core/home.html:149
 msgid "Show interactive map"
 msgstr ""
 
-#: templates/core/home.html:142
+#: templates/core/home.html:152
 msgid "Open in maps"
 msgstr ""
 
-#: templates/core/home.html:145
+#: templates/core/home.html:155
 msgid ""
 "The interactive map is loaded from an external provider only after you "
 "click; the provider will see your IP address."

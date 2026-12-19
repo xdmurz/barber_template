@@ -30,6 +30,20 @@ path; production refuses the default). Everything on the landing page is edited 
 and **Gallery**. Each text has a Polish and an English field; an empty English field shows
 the Polish text.
 
+## Availability API
+
+```bash
+curl "http://localhost:8000/api/slots?service=<id>&date=<YYYY-MM-DD>"          # any barber
+curl "http://localhost:8000/api/slots?service=<id>&date=<YYYY-MM-DD>&barber=<id>"
+curl "http://localhost:8000/api/days?service=<id>&start=<YYYY-MM-DD>&days=14"
+```
+
+Dates must be near today: from 31 days back to `BOOKING_MAX_DAYS_AHEAD` + 31 days ahead.
+
+Working hours are edited on each barber's page in the admin; one-off changes (days off,
+different hours, breaks, shop holidays) under **Schedule exceptions**. Booking rules are set
+with the `BOOKING_*` variables in `.env.example`.
+
 ## Running tests
 
 Run them in the container (no GNU gettext needed on the host):

@@ -52,7 +52,7 @@ Browser (HTML + CSS + vanilla JS)
 barber_template/
 ├── pyproject.toml, uv.lock, manage.py, .env.example
 ├── Dockerfile, docker-compose.yml, Caddyfile (stage 6)
-├── config/     settings/(base, dev, prod, test), urls.py, booking_rules.py (stage 2)
+├── config/     settings/(base, dev, prod, test), urls.py
 ├── apps/       core, catalog, scheduling, bookings, verification, notifications, privacy
 ├── templates/  base, core, booking, staff, emails, sms
 ├── static/     css/(tokens, base, components), js/, fonts/, img/
@@ -116,11 +116,39 @@ self-hosted woff2 subset with Polish glyphs, licence in `static/fonts/`); body t
 system font. One motion only: the shop name lights up once like a neon tube (disabled with
 `prefers-reduced-motion`). Rebranding means editing `static/css/tokens.css` only.
 
-## Slot calculation (`apps/scheduling/slots.py`)
+## Slot calculation (stage 2, `apps/scheduling/`)
 
 Working hours → minus exceptions and breaks → minus existing bookings with buffer → cut with
 step `SLOT_STEP_MIN` → filter by `MIN_LEAD_TIME` and `MAX_DAYS_AHEAD`. For "any barber" the
 slots of all barbers are merged and the booking goes to the least busy barber.
+
+- `slots.py` is pure Python on half-open UTC intervals. Wall-clock times are interpreted in
+  `Europe/Warsaw`; slots align to the local clock, so DST days are correct (spring forward:
+  no 02:xx slots; fall back: the 02:xx hour exists twice as distinct instants).
+- `WorkingHours`: weekly hours per barber; several rows per day make a split shift;
+  overlaps are rejected (model `clean()` and the admin inline formset), `end > start` in DB.
+- `ScheduleException` for one date, per barber or for the whole shop (barber empty):
+  `day_off` closes the day; a barber's `custom_hours` replace their weekly hours; the shop's
+  `custom_hours` limit everyone (e.g. a short day); `break` is cut out. DB constraints tie
+  the times to the kind.
+- Polish public holidays (fixed dates, Easter-based feasts, Wigilia from 2025) close the
+  shop automatically (`BOOKING_CLOSED_ON_PUBLIC_HOLIDAYS`, default on) unless shop-wide
+  hours are entered for that date.
+- Rules from the environment: `BOOKING_SLOT_STEP_MIN` (15, must divide a day),
+  `BOOKING_MIN_LEAD_TIME_MIN` (60), `BOOKING_MAX_DAYS_AHEAD` (30, at most 365),
+  `BOOKING_BUFFER_MIN` (0); lead time and buffer at most 30 days, none negative. Read
+  through `apps/scheduling/rules.py` and validated at startup (`SchedulingConfig.ready`):
+  a bad value stops the server from starting instead of failing requests.
+- `services.available_slots()` loads hours and exceptions for a date range in constant
+  queries. Busy time comes from a `busy_provider`; until bookings exist (stage 3) it is empty.
+- API (read-only, JSON, no cookies, `Cache-Control: no-store, private` (Django `never_cache`)):
+  `GET /api/slots?service=&date=YYYY-MM-DD[&barber=<id>|any]` → start times (local ISO and
+  HH:MM) with the free barber ids; `GET /api/days?service=&start=&days=1..31[&barber=]` →
+  which dates have a free slot. Dates must be `YYYY-MM-DD` and lie within
+  [today − 31, today + `BOOKING_MAX_DAYS_AHEAD` + 31] days, otherwise 400 ("outside the
+  bookable period"); other bad input → 400, unknown/inactive service or barber → 404.
+- The landing page shows opening hours computed from all active barbers' weekly hours
+  (and `openingHoursSpecification` in JSON-LD) unless free text is entered in settings.
 
 ## Booking flow with SMS code
 

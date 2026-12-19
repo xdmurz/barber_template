@@ -3,20 +3,21 @@ msgid ""
 msgstr ""
 "Project-Id-Version: barber_template\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 11:51+0100\n"
+"POT-Creation-Date: 2026-12-19 12:13+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
+"|| n%100>=20) ? 1 : 2);\n"
 
 #: apps/catalog/admin.py:14 apps/catalog/admin.py:35 apps/core/admin.py:18
-#: config/settings/base.py:87
+#: config/settings/base.py:88
 msgid "Polish"
 msgstr "Polski"
 
 #: apps/catalog/admin.py:15 apps/catalog/admin.py:36 apps/core/admin.py:19
-#: config/settings/base.py:88
+#: config/settings/base.py:89
 msgid "English"
 msgstr "Angielski"
 
@@ -32,11 +33,11 @@ msgstr "nazwa (po polsku)"
 msgid "name (English)"
 msgstr "nazwa (po angielsku)"
 
-#: apps/catalog/models.py:23 apps/core/models.py:144
+#: apps/catalog/models.py:23 apps/core/models.py:152
 msgid "description (Polish)"
 msgstr "opis (po polsku)"
 
-#: apps/catalog/models.py:24 apps/core/models.py:148
+#: apps/catalog/models.py:24 apps/core/models.py:156
 msgid "description (English)"
 msgstr "opis (po angielsku)"
 
@@ -60,7 +61,7 @@ msgstr "Pokaż cenę jako cenę początkową."
 msgid "active"
 msgstr "aktywny"
 
-#: apps/catalog/models.py:35 apps/catalog/models.py:68 apps/core/models.py:150
+#: apps/catalog/models.py:35 apps/catalog/models.py:68 apps/core/models.py:158
 msgid "order"
 msgstr "kolejność"
 
@@ -93,6 +94,7 @@ msgid "staff account"
 msgstr "konto pracownika"
 
 #: apps/catalog/models.py:89 apps/catalog/models.py:99
+#: apps/scheduling/models.py:32 apps/scheduling/models.py:87
 msgid "barber"
 msgstr "barber"
 
@@ -261,25 +263,138 @@ msgstr "Ładowana dopiero po kliknięciu „Pokaż interaktywną mapę”."
 msgid "site settings"
 msgstr "ustawienia strony"
 
-#: apps/core/models.py:141
+#: apps/core/models.py:149
 msgid "image"
 msgstr "obraz"
 
-#: apps/core/models.py:146
+#: apps/core/models.py:154
 msgid "Short description for screen readers and search engines."
 msgstr "Krótki opis dla czytników ekranu i wyszukiwarek."
 
-#: apps/core/models.py:149
+#: apps/core/models.py:157
 msgid "visible"
 msgstr "widoczny"
 
-#: apps/core/models.py:158
+#: apps/core/models.py:166
 msgid "gallery image"
 msgstr "zdjęcie w galerii"
 
-#: apps/core/models.py:159
+#: apps/core/models.py:167
 msgid "gallery"
 msgstr "galeria"
+
+#: apps/scheduling/admin.py:31
+#, python-format
+msgid "Hours overlap on: %(days)s."
+msgstr "Godziny nakładają się w: %(days)s."
+
+#: apps/scheduling/admin.py:64
+msgid "for"
+msgstr "dla"
+
+#: apps/scheduling/admin.py:66 apps/scheduling/models.py:119
+msgid "Whole shop"
+msgstr "Cały salon"
+
+#: apps/scheduling/apps.py:8
+msgid "Schedule"
+msgstr "Grafik"
+
+#: apps/scheduling/models.py:14
+msgid "Monday"
+msgstr "Poniedziałek"
+
+#: apps/scheduling/models.py:15
+msgid "Tuesday"
+msgstr "Wtorek"
+
+#: apps/scheduling/models.py:16
+msgid "Wednesday"
+msgstr "Środa"
+
+#: apps/scheduling/models.py:17
+msgid "Thursday"
+msgstr "Czwartek"
+
+#: apps/scheduling/models.py:18
+msgid "Friday"
+msgstr "Piątek"
+
+#: apps/scheduling/models.py:19
+msgid "Saturday"
+msgstr "Sobota"
+
+#: apps/scheduling/models.py:20
+msgid "Sunday"
+msgstr "Niedziela"
+
+#: apps/scheduling/models.py:34
+msgid "day of the week"
+msgstr "dzień tygodnia"
+
+#: apps/scheduling/models.py:35 apps/scheduling/models.py:92
+msgid "from"
+msgstr "od"
+
+#: apps/scheduling/models.py:36 apps/scheduling/models.py:93
+msgid "to"
+msgstr "do"
+
+#: apps/scheduling/models.py:40 apps/scheduling/models.py:41
+msgid "working hours"
+msgstr "godziny pracy"
+
+#: apps/scheduling/models.py:60 apps/scheduling/models.py:130
+msgid "The end time must be later than the start time."
+msgstr "Godzina zakończenia musi być późniejsza niż godzina rozpoczęcia."
+
+#: apps/scheduling/models.py:70
+msgid "These hours overlap other hours on the same day."
+msgstr "Te godziny nakładają się na inne godziny tego samego dnia."
+
+#: apps/scheduling/models.py:77
+msgid "Day off"
+msgstr "Dzień wolny"
+
+#: apps/scheduling/models.py:78
+msgid "Different hours"
+msgstr "Inne godziny"
+
+#: apps/scheduling/models.py:79
+msgid "Break"
+msgstr "Przerwa"
+
+#: apps/scheduling/models.py:88
+msgid "Leave empty for the whole shop (e.g. a public holiday)."
+msgstr "Zostaw puste dla całego salonu (np. święto)."
+
+#: apps/scheduling/models.py:90
+msgid "date"
+msgstr "data"
+
+#: apps/scheduling/models.py:91
+msgid "type"
+msgstr "rodzaj"
+
+#: apps/scheduling/models.py:94
+msgid "note"
+msgstr "notatka"
+
+#: apps/scheduling/models.py:98
+msgid "schedule exception"
+msgstr "wyjątek w grafiku"
+
+#: apps/scheduling/models.py:99
+msgid "schedule exceptions"
+msgstr "wyjątki w grafiku"
+
+#: apps/scheduling/models.py:125
+msgid "A day off has no hours: leave “from” and “to” empty."
+msgstr "Dzień wolny nie ma godzin: zostaw „od” i „do” puste."
+
+#: apps/scheduling/models.py:128
+msgid "Enter both “from” and “to”."
+msgstr "Podaj zarówno „od”, jak i „do”."
 
 #: templates/404.html:4 templates/404.html:9
 msgid "Page not found"
@@ -333,7 +448,7 @@ msgstr "Barberzy"
 msgid "Gallery"
 msgstr "Galeria"
 
-#: templates/core/home.html:19 templates/core/home.html:111
+#: templates/core/home.html:19 templates/core/home.html:112
 msgid "Find us"
 msgstr "Jak do nas trafić"
 
@@ -362,26 +477,30 @@ msgstr[0] "%(minutes)s min"
 msgstr[1] "%(minutes)s min"
 msgstr[2] "%(minutes)s min"
 
-#: templates/core/home.html:125
+#: templates/core/home.html:128 templates/core/home.html:133
 msgid "Opening hours"
 msgstr "Godziny otwarcia"
 
-#: templates/core/home.html:135 templates/core/home.html:139
+#: templates/core/home.html:136
+msgid "closed"
+msgstr "nieczynne"
+
+#: templates/core/home.html:145 templates/core/home.html:149
 msgid "Map showing the shop's location"
 msgstr "Mapa z lokalizacją salonu"
 
-#: templates/core/home.html:139
+#: templates/core/home.html:149
 msgid "Show interactive map"
 msgstr "Pokaż interaktywną mapę"
 
-#: templates/core/home.html:142
+#: templates/core/home.html:152
 msgid "Open in maps"
 msgstr "Otwórz w mapach"
 
-#: templates/core/home.html:145
+#: templates/core/home.html:155
 msgid ""
 "The interactive map is loaded from an external provider only after you "
 "click; the provider will see your IP address."
 msgstr ""
-"Interaktywna mapa ładuje się od zewnętrznego dostawcy dopiero po kliknięciu;"
-" dostawca zobaczy Twój adres IP."
+"Interaktywna mapa ładuje się od zewnętrznego dostawcy dopiero po kliknięciu; "
+"dostawca zobaczy Twój adres IP."

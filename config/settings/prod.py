@@ -14,7 +14,14 @@ if not ALLOWED_HOSTS:
 if len(SECRET_KEY) < 50 or len(set(SECRET_KEY)) < 10 or SECRET_KEY.startswith("django-insecure"):
     raise ImproperlyConfigured("DJANGO_SECRET_KEY must be a long random value in production.")
 # The admin is routed before the public URLs, so it must not shadow them.
-_RESERVED_ADMIN_PATHS = {"admin", "static", "media", "healthz", *(code for code, _ in LANGUAGES)}
+_RESERVED_ADMIN_PATHS = {
+    "admin",
+    "api",
+    "static",
+    "media",
+    "healthz",
+    *(code for code, _ in LANGUAGES),
+}
 if (
     not re.fullmatch(r"[A-Za-z0-9_-]+/", ADMIN_URL)
     or ADMIN_URL.rstrip("/").lower() in _RESERVED_ADMIN_PATHS
