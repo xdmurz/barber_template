@@ -30,6 +30,8 @@ services:
       # Emails go to Mailpit: open http://localhost:8025/
       EMAIL_URL: smtp://mailpit:1025
       BOOKING_NOTIFY_EMAILS: owner@example.pl
+      # Two-factor login is on in production; off here so local testing is quick.
+      STAFF_REQUIRE_2FA: "False"
     command: >
       sh -c "python manage.py compilemessages --ignore=.venv &&
              python manage.py migrate --noinput &&

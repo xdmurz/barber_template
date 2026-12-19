@@ -76,6 +76,17 @@ Legal pages: `/pl/polityka-prywatnosci/` and `/pl/regulamin/` (templates in
 `templates/core/legal/`). They are templates: review them before going live and change
 `LEGAL_TEXT_VERSION` when you edit them.
 
+## Staff panel
+
+Barbers and the owner work at `/pl/personel/`: the day's visits per barber, phone numbers
+masked until "Pokaż telefon" (logged), "Przyszedł" / "Nie przyszedł", cancelling, and
+"Nowa wizyta" for bookings by phone.
+
+Accounts: create a user in the admin and link it to the barber (field *staff account* on
+the barber's page). The owner is a superuser, or a user in the `owner` group. On the first
+login everyone sets up two-step login with an authenticator app (off in the local Docker
+setup: `STAFF_REQUIRE_2FA=False`). Lost phone: `python manage.py reset_2fa <username>`.
+
 ## Running tests
 
 Run them in the container (no GNU gettext needed on the host):

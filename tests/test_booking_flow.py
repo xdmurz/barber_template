@@ -262,7 +262,7 @@ def test_full_flow_confirm_manage_cancel(client, shop):
     _name, ics_body, mimetype = client_mail.attachments[0]
     assert mimetype == "text/calendar" and "DTSTART:20270111T090000Z" in ics_body
     assert staff_mail.to == ["owner@barber.example"]
-    assert "+48500600700" in staff_mail.body
+    assert "+48••••••700" in staff_mail.body and "+48500600700" not in staff_mail.body
 
     page = client.get(manage)
     html = page.content.decode()

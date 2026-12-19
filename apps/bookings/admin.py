@@ -21,6 +21,8 @@ class BookingInline(admin.TabularInline):
 
 @admin.register(Client)
 class ClientAdmin(admin.ModelAdmin):
+    """The full phone is visible only on the client's page, and each opening is logged."""
+
     list_display = ("first_name", "masked_phone", "language", "created_at")
     search_fields = ("first_name", "phone")
     readonly_fields = ("created_at", "last_visit_at")
@@ -29,6 +31,16 @@ class ClientAdmin(admin.ModelAdmin):
     @admin.display(description=_("phone"))
     def masked_phone(self, obj):
         return mask_phone(obj.phone)
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        from apps.staff.models import AccessLog
+
+        client = self.get_object(request, object_id)
+        if client is not None and request.method == "GET":
+            AccessLog.objects.create(
+                user=request.user, client=client, action=AccessLog.Action.VIEW_CLIENT
+            )
+        return super().change_view(request, object_id, form_url, extra_context)
 
 
 @admin.register(Booking)
@@ -58,6 +70,9 @@ class BookingAdmin(admin.ModelAdmin):
         "created_at",
         "confirmed_at",
         "cancelled_at",
+        "cancelled_by",
+        "source",
+        "created_by",
     )
 
     @admin.display(description=_("starts at"), ordering="starts_at")
@@ -65,4 +80,8 @@ class BookingAdmin(admin.ModelAdmin):
         return timezone.localtime(obj.starts_at).strftime("%Y-%m-%d %H:%M")
 
     def has_add_permission(self, request):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        # Bookings are cancelled, not deleted; old data is anonymized by retention (stage 5).
         return False

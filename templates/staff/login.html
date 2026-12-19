@@ -1,0 +1,13 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+{% block staff %}
+<h1 class="booking__heading">{% translate "Staff login" %}</h1>
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="notice notice--error" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+  {% include "booking/field.html" with field=form.username %}
+  {% include "booking/field.html" with field=form.password %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button class="button" type="submit">{% translate "Log in" %}</button>
+</form>
+{% endblock %}

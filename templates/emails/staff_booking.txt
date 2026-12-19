@@ -1,7 +1,10 @@
-{% autoescape off %}Status: {{ booking.get_status_display }}
+{% load formatting %}{% autoescape off %}Status: {{ booking.get_status_display }}
 Usługa: {{ booking.service.name_pl }}
 Barber: {{ booking.barber.display_name }}
 Termin: {{ when }}
-Klient: {{ booking.client.first_name }}, {{ booking.client.phone }}{% if booking.client.email %}, {{ booking.client.email }}{% endif %}
-Język: {{ booking.language }}
+Klient: {{ booking.client.first_name }}, {{ masked_phone }}
+Źródło: {{ booking.get_source_display }}
+
+Pełny numer telefonu: w panelu personelu (każde odsłonięcie jest zapisywane).
+{{ panel_url }}
 {% endautoescape %}

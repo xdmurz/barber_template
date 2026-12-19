@@ -3,21 +3,20 @@ msgid ""
 msgstr ""
 "Project-Id-Version: barber_template\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 13:03+0100\n"
+"POT-Creation-Date: 2026-12-19 13:29+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 "
-"|| n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: apps/bookings/admin.py:29 apps/bookings/models.py:24 apps/core/models.py:58
-#: apps/notifications/admin.py:23 apps/notifications/models.py:26
+#: apps/bookings/admin.py:31 apps/bookings/models.py:24 apps/core/models.py:58
+#: apps/notifications/admin.py:25 apps/notifications/models.py:26
 #: apps/verification/models.py:14
 msgid "phone"
 msgstr "telefon"
 
-#: apps/bookings/admin.py:63 apps/bookings/models.py:79
+#: apps/bookings/admin.py:78 apps/bookings/models.py:87
 msgid "starts at"
 msgstr "początek"
 
@@ -49,7 +48,7 @@ msgstr "Do potwierdzenia z plikiem kalendarza."
 msgid "Accept the terms and privacy policy to book."
 msgstr "Aby zarezerwować, zaakceptuj regulamin i politykę prywatności."
 
-#: apps/bookings/forms.py:46
+#: apps/bookings/forms.py:46 apps/staff/forms.py:54
 msgid "Enter your first name using letters only."
 msgstr "Wpisz imię, używając tylko liter."
 
@@ -75,12 +74,12 @@ msgstr "imię"
 msgid "email"
 msgstr "e-mail"
 
-#: apps/bookings/models.py:27 apps/bookings/models.py:87
+#: apps/bookings/models.py:27 apps/bookings/models.py:95
 msgid "language"
 msgstr "język"
 
-#: apps/bookings/models.py:29 apps/bookings/models.py:96
-#: apps/notifications/models.py:44
+#: apps/bookings/models.py:29 apps/bookings/models.py:104
+#: apps/notifications/models.py:44 apps/staff/models.py:64
 msgid "created at"
 msgstr "utworzono"
 
@@ -89,7 +88,8 @@ msgid "last visit"
 msgstr "ostatnia wizyta"
 
 #: apps/bookings/models.py:34 apps/bookings/models.py:65
-#: apps/privacy/models.py:17
+#: apps/bookings/models.py:73 apps/privacy/models.py:17
+#: apps/staff/models.py:26
 msgid "client"
 msgstr "klient"
 
@@ -101,7 +101,7 @@ msgstr "klienci"
 msgid "awaiting SMS code"
 msgstr "czeka na kod SMS"
 
-#: apps/bookings/models.py:54
+#: apps/bookings/models.py:54 apps/staff/models.py:58
 msgid "confirmed"
 msgstr "potwierdzona"
 
@@ -121,63 +121,88 @@ msgstr "nieobecność"
 msgid "expired (no code entered)"
 msgstr "wygasła (bez kodu)"
 
-#: apps/bookings/models.py:71 apps/catalog/models.py:89
+#: apps/bookings/models.py:61
+msgid "online"
+msgstr "online"
+
+#: apps/bookings/models.py:62
+msgid "by staff"
+msgstr "przez personel"
+
+#: apps/bookings/models.py:66
+msgid "shop"
+msgstr "salon"
+
+#: apps/bookings/models.py:79 apps/catalog/models.py:89
 #: apps/catalog/models.py:99 apps/scheduling/models.py:32
 #: apps/scheduling/models.py:87
 msgid "barber"
 msgstr "barber"
 
-#: apps/bookings/models.py:77 apps/catalog/models.py:44
+#: apps/bookings/models.py:85 apps/catalog/models.py:44
 #: apps/catalog/models.py:100
 msgid "service"
 msgstr "usługa"
 
-#: apps/bookings/models.py:80
+#: apps/bookings/models.py:88
 msgid "ends at"
 msgstr "koniec"
 
-#: apps/bookings/models.py:82
+#: apps/bookings/models.py:90
 msgid "blocked until"
 msgstr "zablokowane do"
 
-#: apps/bookings/models.py:84 apps/catalog/models.py:26
+#: apps/bookings/models.py:92 apps/catalog/models.py:26
 msgid "duration (minutes)"
 msgstr "czas trwania (minuty)"
 
-#: apps/bookings/models.py:85 apps/catalog/models.py:29
+#: apps/bookings/models.py:93 apps/catalog/models.py:29
 msgid "price (PLN)"
 msgstr "cena (zł)"
 
-#: apps/bookings/models.py:86 apps/catalog/models.py:32
+#: apps/bookings/models.py:94 apps/catalog/models.py:32
 msgid "price “from”"
 msgstr "cena „od”"
 
-#: apps/bookings/models.py:89 apps/notifications/models.py:30
+#: apps/bookings/models.py:97 apps/notifications/models.py:30
 msgid "status"
 msgstr "status"
 
-#: apps/bookings/models.py:91
+#: apps/bookings/models.py:99
 msgid "hold expires at"
 msgstr "termin trzymany do"
 
-#: apps/bookings/models.py:95 apps/notifications/models.py:43
+#: apps/bookings/models.py:103 apps/notifications/models.py:43
 msgid "IP hash"
 msgstr "skrót IP"
 
-#: apps/bookings/models.py:97
+#: apps/bookings/models.py:105
 msgid "confirmed at"
 msgstr "potwierdzono"
 
-#: apps/bookings/models.py:98
+#: apps/bookings/models.py:106
 msgid "cancelled at"
 msgstr "odwołano"
 
-#: apps/bookings/models.py:104 apps/notifications/models.py:41
-#: apps/privacy/models.py:25 apps/verification/models.py:12
+#: apps/bookings/models.py:108
+msgid "cancelled by"
+msgstr "odwołał(a)"
+
+#: apps/bookings/models.py:111
+msgid "source"
+msgstr "źródło"
+
+#: apps/bookings/models.py:119
+msgid "created by"
+msgstr "utworzył(a)"
+
+#: apps/bookings/models.py:126 apps/notifications/models.py:41
+#: apps/privacy/models.py:25 apps/staff/models.py:34
+#: apps/verification/models.py:12
 msgid "booking"
 msgstr "rezerwacja"
 
-#: apps/bookings/models.py:105
+#: apps/bookings/models.py:127
 msgid "bookings"
 msgstr "rezerwacje"
 
@@ -191,8 +216,8 @@ msgstr "Barber: %(barber)s"
 msgid ""
 "%(code)s is your code to confirm the booking at %(shop)s. Do not share it."
 msgstr ""
-"%(code)s to Twój kod potwierdzenia rezerwacji w %(shop)s. Nie udostępniaj go "
-"nikomu."
+"%(code)s to Twój kod potwierdzenia rezerwacji w %(shop)s. Nie udostępniaj go"
+" nikomu."
 
 #: apps/bookings/notify.py:100
 #, python-format
@@ -208,15 +233,24 @@ msgstr ""
 msgid "Booking confirmed: %(when)s"
 msgstr "Rezerwacja potwierdzona: %(when)s"
 
-#: apps/bookings/notify.py:134
+#: apps/bookings/notify.py:135
 #, python-format
 msgid "%(shop)s: your booking on %(when)s is cancelled."
 msgstr "%(shop)s: Twoja rezerwacja na %(when)s została odwołana."
 
-#: apps/bookings/notify.py:140
+#: apps/bookings/notify.py:141 apps/bookings/notify.py:166
 #, python-format
 msgid "Booking cancelled: %(when)s"
 msgstr "Rezerwacja odwołana: %(when)s"
+
+#: apps/bookings/notify.py:158
+#, python-format
+msgid ""
+"%(shop)s: we are sorry, we had to cancel your visit on %(when)s. Please book"
+" another time."
+msgstr ""
+"%(shop)s: przepraszamy, musieliśmy odwołać Twoją wizytę %(when)s. "
+"Zarezerwuj, proszę, inny termin."
 
 #: apps/bookings/urls.py:22
 msgid "booking/"
@@ -235,12 +269,12 @@ msgid "booking/visit/<token:token>/calendar.ics"
 msgstr "rezerwacja/wizyta/<token:token>/kalendarz.ics"
 
 #: apps/catalog/admin.py:14 apps/catalog/admin.py:35 apps/core/admin.py:18
-#: config/settings/base.py:93
+#: config/settings/base.py:95
 msgid "Polish"
 msgstr "Polski"
 
 #: apps/catalog/admin.py:15 apps/catalog/admin.py:36 apps/core/admin.py:19
-#: config/settings/base.py:94
+#: config/settings/base.py:96
 msgid "English"
 msgstr "Angielski"
 
@@ -699,6 +733,136 @@ msgstr "Dzień wolny nie ma godzin: zostaw „od” i „do” puste."
 msgid "Enter both “from” and “to”."
 msgstr "Podaj zarówno „od”, jak i „do”."
 
+#: apps/staff/apps.py:8 templates/staff/base_staff.html:3
+#: templates/staff/base_staff.html:11
+msgid "Staff"
+msgstr "Personel"
+
+#: apps/staff/forms.py:16
+msgid "Code from the authenticator app"
+msgstr "Kod z aplikacji uwierzytelniającej"
+
+#: apps/staff/forms.py:25 templates/booking/book.html:10
+#: templates/booking/manage.html:39 templates/booking/summary.html:8
+#: templates/booking/summary.html:11 templates/booking/verify.html:52
+#: templates/emails/booking_confirmed.txt:6
+msgid "Barber"
+msgstr "Barber"
+
+#: apps/staff/forms.py:27 templates/booking/book.html:10
+#: templates/booking/manage.html:38 templates/booking/summary.html:8
+#: templates/booking/summary.html:11 templates/booking/verify.html:51
+#: templates/emails/booking_confirmed.txt:5
+msgid "Service"
+msgstr "Usługa"
+
+#: apps/staff/forms.py:30 templates/booking/book.html:10
+#: templates/booking/summary.html:8 templates/booking/summary.html:11
+#: templates/staff/base_staff.html:12
+msgid "Day"
+msgstr "Dzień"
+
+#: apps/staff/forms.py:33 templates/booking/book.html:10
+#: templates/booking/summary.html:8 templates/booking/summary.html:11
+msgid "Time"
+msgstr "Godzina"
+
+#: apps/staff/forms.py:35
+msgid "Client's first name"
+msgstr "Imię klienta"
+
+#: apps/staff/forms.py:36
+msgid "Client's phone"
+msgstr "Telefon klienta"
+
+#: apps/staff/forms.py:37
+msgid "Client's email (optional)"
+msgstr "E-mail klienta (opcjonalnie)"
+
+#: apps/staff/forms.py:39
+msgid "Language of messages to the client"
+msgstr "Język wiadomości do klienta"
+
+#: apps/staff/forms.py:44
+msgid "Send the client a confirmation (SMS, email)"
+msgstr "Wyślij klientowi potwierdzenie (SMS, e-mail)"
+
+#: apps/staff/forms.py:70
+msgid "Enter the number with its country code, e.g. +44 20 7946 0958."
+msgstr "Wpisz numer z kodem kraju, np. +44 20 7946 0958."
+
+#: apps/staff/forms.py:79
+msgid "Choose a day from a month ago to a year ahead."
+msgstr "Wybierz dzień od miesiąca wstecz do roku naprzód."
+
+#: apps/staff/forms.py:90
+msgid "This barber does not offer this service."
+msgstr "Ten barber nie wykonuje tej usługi."
+
+#: apps/staff/models.py:11
+msgid "revealed phone number"
+msgstr "odsłonięcie numeru telefonu"
+
+#: apps/staff/models.py:12
+msgid "opened client record"
+msgstr "otwarcie karty klienta"
+
+#: apps/staff/models.py:19 apps/staff/models.py:55
+msgid "user"
+msgstr "użytkownik"
+
+#: apps/staff/models.py:36
+msgid "action"
+msgstr "czynność"
+
+#: apps/staff/models.py:37
+msgid "when"
+msgstr "kiedy"
+
+#: apps/staff/models.py:41
+msgid "access log entry"
+msgstr "wpis rejestru dostępu"
+
+#: apps/staff/models.py:42
+msgid "access log"
+msgstr "rejestr dostępu"
+
+#: apps/staff/models.py:67
+msgid "two-factor device"
+msgstr "urządzenie logowania dwuetapowego"
+
+#: apps/staff/models.py:68
+msgid "two-factor devices"
+msgstr "urządzenia logowania dwuetapowego"
+
+#: apps/staff/urls.py:9
+msgid "staff/"
+msgstr "personel/"
+
+#: apps/staff/urls.py:10
+msgid "staff/login/"
+msgstr "personel/logowanie/"
+
+#: apps/staff/urls.py:11
+msgid "staff/logout/"
+msgstr "personel/wyloguj/"
+
+#: apps/staff/urls.py:12
+msgid "staff/two-factor/"
+msgstr "personel/weryfikacja/"
+
+#: apps/staff/urls.py:13
+msgid "staff/new/"
+msgstr "personel/nowa/"
+
+#: apps/staff/urls.py:14
+msgid "staff/visit/<uuid:public_id>/"
+msgstr "personel/wizyta/<uuid:public_id>/"
+
+#: apps/staff/views.py:251
+msgid "This time overlaps another visit of this barber."
+msgstr "Ten termin nachodzi na inną wizytę tego barbera."
+
 #: apps/verification/apps.py:8
 msgid "Phone verification"
 msgstr "Weryfikacja telefonu"
@@ -782,28 +946,6 @@ msgstr "Zarezerwuj wizytę"
 #: templates/booking/book.html:7
 msgid "Booking steps"
 msgstr "Kroki rezerwacji"
-
-#: templates/booking/book.html:10 templates/booking/manage.html:38
-#: templates/booking/summary.html:8 templates/booking/summary.html:11
-#: templates/booking/verify.html:51 templates/emails/booking_confirmed.txt:5
-msgid "Service"
-msgstr "Usługa"
-
-#: templates/booking/book.html:10 templates/booking/manage.html:39
-#: templates/booking/summary.html:8 templates/booking/summary.html:11
-#: templates/booking/verify.html:52 templates/emails/booking_confirmed.txt:6
-msgid "Barber"
-msgstr "Barber"
-
-#: templates/booking/book.html:10 templates/booking/summary.html:8
-#: templates/booking/summary.html:11
-msgid "Day"
-msgstr "Dzień"
-
-#: templates/booking/book.html:10 templates/booking/summary.html:8
-#: templates/booking/summary.html:11
-msgid "Time"
-msgstr "Godzina"
 
 #: templates/booking/book.html:10 templates/booking/book.html:105
 msgid "Your details"
@@ -914,10 +1056,10 @@ msgid ""
 "and agree to the processing of my data to handle the booking, as described "
 "in the <a href=\"%(privacy_url)s\" target=\"_blank\">privacy policy</a>."
 msgstr ""
-"Akceptuję <a href=\"%(terms_url)s\" target=\"_blank\">regulamin rezerwacji</"
-"a> i zgadzam się na przetwarzanie moich danych w celu obsługi rezerwacji, "
-"zgodnie z <a href=\"%(privacy_url)s\" target=\"_blank\">polityką "
-"prywatności</a>."
+"Akceptuję <a href=\"%(terms_url)s\" target=\"_blank\">regulamin "
+"rezerwacji</a> i zgadzam się na przetwarzanie moich danych w celu obsługi "
+"rezerwacji, zgodnie z <a href=\"%(privacy_url)s\" target=\"_blank\">polityką"
+" prywatności</a>."
 
 #: templates/booking/book.html:121
 msgid "Leave this field empty"
@@ -943,8 +1085,8 @@ msgstr "Twoja wizyta"
 
 #: templates/booking/manage.html:9
 msgid ""
-"Booking confirmed. We have sent the details by SMS. Keep this page's link to "
-"cancel if needed."
+"Booking confirmed. We have sent the details by SMS. Keep this page's link to"
+" cancel if needed."
 msgstr ""
 "Rezerwacja potwierdzona. Szczegóły wysłaliśmy SMS-em. Zachowaj link do tej "
 "strony, aby w razie potrzeby odwołać wizytę."
@@ -1162,8 +1304,8 @@ msgid ""
 "The interactive map is loaded from an external provider only after you "
 "click; the provider will see your IP address."
 msgstr ""
-"Interaktywna mapa ładuje się od zewnętrznego dostawcy dopiero po kliknięciu; "
-"dostawca zobaczy Twój adres IP."
+"Interaktywna mapa ładuje się od zewnętrznego dostawcy dopiero po kliknięciu;"
+" dostawca zobaczy Twój adres IP."
 
 #: templates/core/legal/base_legal.html:11
 msgid "Version"
@@ -1174,6 +1316,15 @@ msgstr "Wersja"
 #, python-format
 msgid "Hello %(name)s,"
 msgstr "Dzień dobry, %(name)s!"
+
+#: templates/emails/booking_cancelled.txt:3
+#, python-format
+msgid ""
+"we are sorry, we had to cancel your booking for %(service)s on %(when)s. "
+"Please book another time or call us."
+msgstr ""
+"przepraszamy, musieliśmy odwołać Twoją rezerwację (%(service)s, %(when)s). "
+"Zarezerwuj inny termin albo zadzwoń do nas."
 
 #: templates/emails/booking_cancelled.txt:3
 #, python-format
@@ -1199,3 +1350,156 @@ msgstr "Szczegóły i odwołanie:"
 #: templates/emails/booking_confirmed.txt:14
 msgid "The attached file adds the visit to your calendar."
 msgstr "Załączony plik doda wizytę do Twojego kalendarza."
+
+#: templates/staff/base_staff.html:13 templates/staff/day.html:10
+#: templates/staff/new_booking.html:4
+msgid "New visit"
+msgstr "Nowa wizyta"
+
+#: templates/staff/base_staff.html:14
+msgid "Log out"
+msgstr "Wyloguj"
+
+#: templates/staff/day.html:6
+msgid "Days"
+msgstr "Dni"
+
+#: templates/staff/day.html:7
+msgid "Previous day"
+msgstr "Poprzedni dzień"
+
+#: templates/staff/day.html:8
+msgid "Today"
+msgstr "Dziś"
+
+#: templates/staff/day.html:9
+msgid "Next day"
+msgstr "Następny dzień"
+
+#: templates/staff/day.html:13
+msgid "Go to day"
+msgstr "Przejdź do dnia"
+
+#: templates/staff/day.html:15
+msgid "Go"
+msgstr "Pokaż"
+
+#: templates/staff/day.html:18
+msgid "This change is not possible for this visit."
+msgstr "Tej zmiany nie można wprowadzić dla tej wizyty."
+
+#: templates/staff/day.html:19
+#, python-format
+msgid "%(n)s visit"
+msgid_plural "%(n)s visits"
+msgstr[0] "%(n)s wizyta"
+msgstr[1] "%(n)s wizyty"
+msgstr[2] "%(n)s wizyt"
+
+#: templates/staff/day.html:31
+msgid "entered by staff"
+msgstr "wpisana przez personel"
+
+#: templates/staff/day.html:38
+msgid "Show phone"
+msgstr "Pokaż telefon"
+
+#: templates/staff/day.html:43
+msgid "Came"
+msgstr "Przyszedł"
+
+#: templates/staff/day.html:44
+msgid "Did not come"
+msgstr "Nie przyszedł"
+
+#: templates/staff/day.html:49
+msgid "tell the client"
+msgstr "powiadom klienta"
+
+#: templates/staff/day.html:50
+msgid "Cancel visit"
+msgstr "Odwołaj wizytę"
+
+#: templates/staff/day.html:58
+msgid "No visits."
+msgstr "Brak wizyt."
+
+#: templates/staff/day.html:62
+msgid ""
+"No barbers to show. Link your account to a barber profile in the admin."
+msgstr ""
+"Brak barberów do pokazania. Powiąż swoje konto z profilem barbera w panelu "
+"administracyjnym."
+
+#: templates/staff/login.html:4
+msgid "Staff login"
+msgstr "Logowanie personelu"
+
+#: templates/staff/login.html:11
+msgid "Log in"
+msgstr "Zaloguj"
+
+#: templates/staff/new_booking.html:5
+msgid ""
+"For bookings by phone or in person. The visit is confirmed at once; no SMS "
+"code is needed."
+msgstr ""
+"Dla rezerwacji telefonicznych i na miejscu. Wizyta jest od razu "
+"potwierdzona, bez kodu SMS."
+
+#: templates/staff/new_booking.html:18
+msgid "Save visit"
+msgstr "Zapisz wizytę"
+
+#: templates/staff/two_factor.html:4
+msgid "Set up two-step login"
+msgstr "Skonfiguruj logowanie dwuetapowe"
+
+#: templates/staff/two_factor.html:4
+msgid "Two-step login"
+msgstr "Logowanie dwuetapowe"
+
+#: templates/staff/two_factor.html:5
+msgid ""
+"Too many wrong codes. Two-step login for this account is locked for 15 "
+"minutes."
+msgstr ""
+"Zbyt wiele błędnych kodów. Logowanie dwuetapowe dla tego konta jest "
+"zablokowane na 15 minut."
+
+#: templates/staff/two_factor.html:6
+msgid "Wrong or expired code. Try the current one."
+msgstr "Błędny lub nieaktualny kod. Wpisz bieżący."
+
+#: templates/staff/two_factor.html:9
+msgid ""
+"Install an authenticator app on your phone (for example Google "
+"Authenticator, Microsoft Authenticator or Aegis)."
+msgstr ""
+"Zainstaluj na telefonie aplikację uwierzytelniającą (np. Google "
+"Authenticator, Microsoft Authenticator lub Aegis)."
+
+#: templates/staff/two_factor.html:10
+msgid "In the app, add an account by entering this key by hand (time-based):"
+msgstr ""
+"W aplikacji dodaj konto, wpisując ręcznie ten klucz (oparty na czasie):"
+
+#: templates/staff/two_factor.html:12
+msgid "Or open this link on the phone:"
+msgstr "Albo otwórz ten link na telefonie:"
+
+#: templates/staff/two_factor.html:14
+msgid "Enter the 6-digit code the app shows."
+msgstr "Wpisz 6-cyfrowy kod z aplikacji."
+
+#: templates/staff/two_factor.html:17
+msgid "Enter the 6-digit code from your authenticator app."
+msgstr "Wpisz 6-cyfrowy kod z aplikacji uwierzytelniającej."
+
+#: templates/staff/two_factor.html:23
+msgid "Confirm"
+msgstr "Potwierdź"
+
+#: templates/staff/two_factor.html:25
+msgid "Lost your phone? Ask the owner to reset your authenticator."
+msgstr "Zgubiony telefon? Poproś właściciela o zresetowanie uwierzytelniania."

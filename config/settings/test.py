@@ -15,6 +15,7 @@ WHITENOISE_USE_FINDERS = True
 WHITENOISE_AUTOREFRESH = True
 
 SMS_BACKEND = "locmem"
+STAFF_REQUIRE_2FA = False  # the two-factor tests turn it on
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 SITE_URL = "https://barber.example"
 BOOKING_NOTIFY_EMAILS = ["owner@barber.example"]

@@ -387,7 +387,8 @@ def cancel(booking: Booking, token: str, now: datetime | None = None) -> Booking
             raise NotCancellable
         booking.status = Booking.Status.CANCELLED
         booking.cancelled_at = now
-        booking.save(update_fields=["status", "cancelled_at"])
+        booking.cancelled_by = Booking.CancelledBy.CLIENT
+        booking.save(update_fields=["status", "cancelled_at", "cancelled_by"])
     logger.info("Booking %s cancelled by the client", booking.public_id)
     notify.booking_cancelled(booking, token)
     return booking
@@ -410,3 +411,119 @@ def expire_holds(now: datetime | None = None, keep: timedelta = timedelta(days=1
         orphans.delete()
         deleted = len(old_ids)
     return {"expired": expired, "deleted": deleted, "clients_deleted": clients_deleted}
+
+
+# --- Staff actions ---------------------------------------------------------------------
+
+
+class Overlaps(BookingError):
+    code = "overlaps"
+
+
+def create_staff_booking(
+    *,
+    barber: Barber,
+    service: Service,
+    starts_at: datetime,
+    first_name: str,
+    phone: str,
+    email: str,
+    language: str,
+    user,
+    notify_client: bool,
+    now: datetime | None = None,
+) -> Booking:
+    """A booking entered by staff (phone call, walk-in): confirmed at once, no SMS code.
+
+    Staff may book outside the online grid and hours; only overlaps are refused.
+    An existing client's details are kept; blanks are filled in.
+    """
+    now = now or timezone.now()
+    rules = BookingRules.from_settings()
+    link = BarberService.objects.select_related("service").get(barber=barber, service=service)
+    ends_at = starts_at + timedelta(minutes=link.duration_min)
+    token = secrets.token_urlsafe(32)
+    with transaction.atomic():
+        expire_stale_holds(now, [barber.pk])
+        client, created = Client.objects.get_or_create(
+            phone=phone,
+            defaults={"first_name": first_name, "email": email, "language": language,
+                      "created_at": now},
+        )  # fmt: skip
+        if not created and email and not client.email:
+            client.email = email
+            client.save(update_fields=["email"])
+        try:
+            with transaction.atomic():
+                booking = Booking.objects.create(
+                    client=client,
+                    barber=barber,
+                    service=service,
+                    starts_at=starts_at,
+                    ends_at=ends_at,
+                    blocked_until=ends_at + rules.buffer,
+                    duration_min=link.duration_min,
+                    price_pln=link.price_pln,
+                    price_is_from=service.price_is_from,
+                    language=client.language,
+                    status=Booking.Status.CONFIRMED,
+                    manage_token_hash=Booking.hash_token(token),
+                    source=Booking.Source.STAFF,
+                    created_by=user,
+                    created_at=now,
+                    confirmed_at=now,
+                )
+        except IntegrityError:
+            raise Overlaps from None
+    logger.info("Booking %s entered by staff user %s", booking.public_id, user.pk)
+    if notify_client:
+        notify.booking_confirmed(booking, token, notify_shop=False)
+    notify.barber_informed_of_shop_change(booking, "Nowa wizyta (wpisana przez salon)", user)
+    return booking
+
+
+def mark_visit(booking: Booking, status: str, now: datetime | None = None) -> Booking:
+    """completed / no_show, once the visit has started."""
+    now = now or timezone.now()
+    if status not in (Booking.Status.COMPLETED, Booking.Status.NO_SHOW):
+        raise NotCancellable
+    with transaction.atomic():
+        booking = Booking.objects.select_for_update().get(pk=booking.pk)
+        allowed = (Booking.Status.CONFIRMED, Booking.Status.COMPLETED, Booking.Status.NO_SHOW)
+        if booking.status not in allowed or booking.starts_at > now:
+            raise NotCancellable
+        booking.status = status
+        booking.save(update_fields=["status"])
+        # The last visit is the latest completed one: a no-show is not a visit (this date
+        # drives data retention).
+        last = (
+            Booking.objects.filter(client_id=booking.client_id, status=Booking.Status.COMPLETED)
+            .order_by("-starts_at")
+            .values_list("starts_at", flat=True)
+            .first()
+        )
+        Client.objects.filter(pk=booking.client_id).update(last_visit_at=last)
+    return booking
+
+
+def cancel_by_shop(
+    booking: Booking, notify_client: bool, now: datetime | None = None, actor=None
+) -> Booking:
+    now = now or timezone.now()
+    with transaction.atomic():
+        booking = (
+            Booking.objects.select_for_update(of=("self",))
+            .select_related("client", "barber", "service")
+            .get(pk=booking.pk)
+        )
+        if booking.status != Booking.Status.CONFIRMED or booking.starts_at <= now:
+            raise NotCancellable
+        booking.status = Booking.Status.CANCELLED
+        booking.cancelled_at = now
+        booking.cancelled_by = Booking.CancelledBy.STAFF
+        booking.save(update_fields=["status", "cancelled_at", "cancelled_by"])
+    logger.info("Booking %s cancelled by the shop", booking.public_id)
+    if notify_client:
+        notify.booking_cancelled_by_shop(booking)
+    notify.barber_informed_of_shop_change(booking, "Wizyta odwołana przez salon", actor)
+    return booking

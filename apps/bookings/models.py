@@ -57,6 +57,14 @@ class Booking(models.Model):
         NO_SHOW = "no_show", _("no-show")
         EXPIRED = "expired", _("expired (no code entered)")
 
+    class Source(models.TextChoices):
+        ONLINE = "online", _("online")
+        STAFF = "staff", _("by staff")
+
+    class CancelledBy(models.TextChoices):
+        CLIENT = "client", _("client")
+        STAFF = "staff", _("shop")
+
     # Statuses covered by the no-overlap constraint.
     BLOCKING = (Status.PENDING, Status.CONFIRMED)
 
@@ -96,6 +104,20 @@ class Booking(models.Model):
     created_at = models.DateTimeField(_("created at"), default=timezone.now, db_index=True)
     confirmed_at = models.DateTimeField(_("confirmed at"), null=True, blank=True)
     cancelled_at = models.DateTimeField(_("cancelled at"), null=True, blank=True)
+    cancelled_by = models.CharField(
+        _("cancelled by"), max_length=10, choices=CancelledBy.choices, blank=True
+    )
+    source = models.CharField(
+        _("source"), max_length=10, choices=Source.choices, default=Source.ONLINE
+    )
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        verbose_name=_("created by"),
+    )
 
     objects = BookingQuerySet.as_manager()
 

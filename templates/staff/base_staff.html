@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load static i18n %}
+{% block title %}{% translate "Staff" %} – {{ site.name }}{% endblock %}
+{% block head %}
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="{% static 'css/booking.css' %}">
+  <link rel="stylesheet" href="{% static 'css/staff.css' %}">
+{% endblock %}
+{% block nav %}
+{% if user.is_authenticated %}
+<nav class="site-nav" aria-label="{% translate "Staff" %}">
+  <a href="{% url 'staff:day' %}">{% translate "Day" %}</a>
+  <a href="{% url 'staff:new_booking' %}">{% translate "New visit" %}</a>
+  <form class="staff-logout" method="post" action="{% url 'staff:logout' %}">{% csrf_token %}<button type="submit">{% translate "Log out" %}</button></form>
+</nav>
+{% endif %}
+{% endblock %}
+{% block content %}
+<section class="section staff">
+  <div class="container">
+    {% block staff %}{% endblock %}
+  </div>
+</section>
+{% endblock %}

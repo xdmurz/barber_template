@@ -1,0 +1,143 @@
+/* Staff panel: one column per barber, visits as cards in time order. */
+
+.staff__head {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.staff__head .booking__heading {
+  margin: 0;
+}
+
+.staff__jump {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.staff__jump input {
+  min-height: 3rem;
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-chrome);
+  border-radius: var(--radius-small);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.schedule {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.appts {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appt {
+  padding: var(--space-3);
+  border: 1px solid var(--color-line);
+  border-left: 6px solid var(--color-board);
+  border-radius: var(--radius-small);
+  background: var(--color-paper);
+}
+
+.appt p {
+  margin: 0 0 var(--space-1);
+}
+
+.appt__time {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.appt__status,
+.appt__phone {
+  color: var(--color-chrome);
+  font-size: var(--text-sm);
+}
+
+.appt__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.appt__actions form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.appt__notify {
+  font-size: var(--text-sm);
+}
+
+.appt--pending_verification {
+  border-left-style: dashed;
+}
+
+.appt--cancelled,
+.appt--no_show {
+  border-left-color: var(--color-neon);
+  opacity: 0.75;
+}
+
+.appt--cancelled .appt__time {
+  text-decoration: line-through;
+}
+
+.appt--completed {
+  border-left-color: var(--color-chrome);
+}
+
+.button--small {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.staff-logout {
+  display: inline;
+}
+
+.staff-logout button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.totp-secret code {
+  font-size: var(--text-md);
+  letter-spacing: 0.08em;
+  overflow-wrap: anywhere;
+}
+
+.staff .form select,
+.staff .form input[type="date"],
+.staff .form input[type="time"] {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--color-chrome);
+  border-radius: var(--radius-small);
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font: inherit;
+}

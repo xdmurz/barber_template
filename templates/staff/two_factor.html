@@ -1,0 +1,26 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+{% block staff %}
+<h1 class="booking__heading">{% if setup %}{% translate "Set up two-step login" %}{% else %}{% translate "Two-step login" %}{% endif %}</h1>
+{% if error == "locked" %}<div class="notice notice--error" role="alert">{% translate "Too many wrong codes. Two-step login for this account is locked for 15 minutes." %}</div>
+{% elif error %}<div class="notice notice--error" role="alert">{% translate "Wrong or expired code. Try the current one." %}</div>{% endif %}
+{% if setup %}
+<ol class="legal__list">
+  <li>{% translate "Install an authenticator app on your phone (for example Google Authenticator, Microsoft Authenticator or Aegis)." %}</li>
+  <li>{% translate "In the app, add an account by entering this key by hand (time-based):" %}
+    <p class="totp-secret"><code>{{ secret }}</code></p>
+    <p class="form__note">{% translate "Or open this link on the phone:" %} <a href="{{ uri }}">otpauth://</a></p>
+  </li>
+  <li>{% translate "Enter the 6-digit code the app shows." %}</li>
+</ol>
+{% else %}
+<p>{% translate "Enter the 6-digit code from your authenticator app." %}</p>
+{% endif %}
+<form class="form form--code" method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% include "booking/field.html" with field=form.code %}
+  <button class="button" type="submit">{% translate "Confirm" %}</button>
+</form>
+<p class="form__note">{% translate "Lost your phone? Ask the owner to reset your authenticator." %}</p>
+{% endblock %}

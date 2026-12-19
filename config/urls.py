@@ -23,6 +23,7 @@ urlpatterns = [
 urlpatterns += i18n_patterns(
     path("", include("apps.core.urls")),
     path("", include("apps.bookings.urls")),
+    path("", include("apps.staff.urls")),
     prefix_default_language=True,
 )
 

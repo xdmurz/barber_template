@@ -1,0 +1,65 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n formatting %}
+{% block staff %}
+<div class="staff__head">
+  <h1 class="booking__heading">{{ day|date:"l, j E Y" }}</h1>
+  <nav class="pager" aria-label="{% translate "Days" %}">
+    <a class="button button--quiet" href="{% url 'staff:day' %}?date={{ prev_day }}">{% translate "Previous day" %}</a>
+    {% if day != today %}<a class="button button--quiet" href="{% url 'staff:day' %}">{% translate "Today" %}</a>{% endif %}
+    <a class="button button--quiet" href="{% url 'staff:day' %}?date={{ next_day }}">{% translate "Next day" %}</a>
+    <a class="button" href="{% url 'staff:new_booking' %}?date={{ day|date:'Y-m-d' }}">{% translate "New visit" %}</a>
+  </nav>
+  <form class="staff__jump" method="get" action="{% url 'staff:day' %}">
+    <label for="jump-date" class="visually-hidden">{% translate "Go to day" %}</label>
+    <input id="jump-date" type="date" name="date" value="{{ day|date:'Y-m-d' }}">
+    <button class="button button--quiet" type="submit">{% translate "Go" %}</button>
+  </form>
+</div>
+{% if error %}<div class="notice notice--error" role="alert">{% translate "This change is not possible for this visit." %}</div>{% endif %}
+<p class="booking__hint">{% blocktranslate count n=count %}{{ n }} visit{% plural %}{{ n }} visits{% endblocktranslate %}</p>
+
+<div class="schedule">
+  {% for column in columns %}
+  <section class="schedule__column" aria-labelledby="barber-{{ column.barber.pk }}">
+    <h2 id="barber-{{ column.barber.pk }}" class="booking__title">{{ column.barber.display_name }}</h2>
+    {% if column.visits %}
+    <ol class="appts">
+      {% for v in column.visits %}
+      <li id="b-{{ v.booking.public_id }}" class="appt appt--{{ v.booking.status }}">
+        <p class="appt__time">{{ v.local_start|time:"H:i" }}–{{ v.local_end|time:"H:i" }}</p>
+        <p class="appt__what"><strong>{{ v.booking.client.first_name }}</strong> · {{ v.booking.service.name }}</p>
+        <p class="appt__status">{{ v.booking.get_status_display|capfirst }}{% if v.booking.source == "staff" %} · {% translate "entered by staff" %}{% endif %}{% if v.booking.cancelled_by %} · {{ v.booking.get_cancelled_by_display }}{% endif %}</p>
+        <p class="appt__phone">
+          {% if v.revealed %}<a href="tel:{{ v.phone }}">{{ v.phone }}</a>{% else %}{{ v.phone }}{% endif %}
+        </p>
+        <div class="appt__actions">
+          {% if not v.revealed %}
+          <form method="post" action="{% url 'staff:booking_action' v.booking.public_id %}">{% csrf_token %}
+            <button class="button button--quiet button--small" name="action" value="reveal" type="submit">{% translate "Show phone" %}</button>
+          </form>
+          {% endif %}
+          {% if v.can_mark %}
+          <form method="post" action="{% url 'staff:booking_action' v.booking.public_id %}">{% csrf_token %}
+            {% if v.booking.status != "completed" %}<button class="button button--quiet button--small" name="action" value="completed" type="submit">{% translate "Came" %}</button>{% endif %}
+            {% if v.booking.status != "no_show" %}<button class="button button--quiet button--small" name="action" value="no_show" type="submit">{% translate "Did not come" %}</button>{% endif %}
+          </form>
+          {% endif %}
+          {% if v.can_cancel %}
+          <form method="post" action="{% url 'staff:booking_action' v.booking.public_id %}">{% csrf_token %}
+            <label class="appt__notify"><input type="checkbox" name="notify" checked> {% translate "tell the client" %}</label>
+            <button class="button button--danger button--small" name="action" value="cancel" type="submit">{% translate "Cancel visit" %}</button>
+          </form>
+          {% endif %}
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}
+    <p class="booking__hint">{% translate "No visits." %}</p>
+    {% endif %}
+  </section>
+  {% empty %}
+  <p>{% translate "No barbers to show. Link your account to a barber profile in the admin." %}</p>
+  {% endfor %}
+</div>
+{% endblock %}

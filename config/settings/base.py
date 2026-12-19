@@ -34,6 +34,7 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.verification",
     "apps.bookings",
+    "apps.staff",
 ]
 
 MIDDLEWARE = [
@@ -45,6 +46,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "apps.staff.middleware.TwoFactorMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -173,6 +175,11 @@ STORAGES = {
 # --- Admin ----------------------------------------------------------------
 # Non-default admin path, configured per deployment.
 ADMIN_URL = env("DJANGO_ADMIN_URL", default="admin/")
+
+# --- Staff ---------------------------------------------------------------------
+# Staff panel and admin require an authenticator-app code after the password.
+STAFF_REQUIRE_2FA = env.bool("STAFF_REQUIRE_2FA", default=True)
+LOGIN_URL = "staff:login"
 
 # --- Security (all environments) -------------------------------------------
 SESSION_COOKIE_HTTPONLY = True

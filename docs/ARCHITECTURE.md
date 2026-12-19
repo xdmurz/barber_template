@@ -216,6 +216,47 @@ slots of all barbers are merged and the booking goes to the least busy barber.
 - only **+48** numbers by default (country list configurable): protection from SMS pumping;
 - honeypot field in the form; no Google reCAPTCHA.
 
+## Staff (stage 4, `apps/staff/`)
+
+- **Roles.** Owner: a superuser or a member of the `owner` group (created by migration);
+  sees every barber (including a deactivated one with visits that day) and books for
+  anyone. Barber: a user linked to an active barber profile
+  (`Barber.user`); sees and manages only their own visits. Other accounts get 403. The
+  admin is for the owner (catalog, hours, settings); barbers need only the panel.
+- **Panel** at `/pl/personel/` (`/en/staff/`), own login page: one column per barber with the
+  day's visits, previous/next day and a date picker. Actions are POST forms:
+  - *Show phone*: reveals the full number for that visit once and writes an `AccessLog`
+    entry; everywhere else phones are masked (`+48••••••700`);
+  - *Came* / *Did not come* once the visit has started (`completed` / `no_show`;
+    `completed` updates the client's `last_visit_at` for retention);
+  - *Cancel visit* before it starts, optionally telling the client (SMS, email with a
+    cancelled `.ics`); `cancelled_by` records client or shop.
+- **Manual booking** (phone call, walk-in): barber, service, day, time, first name, phone,
+  optional email; confirmed at once, no SMS code; staff may book outside the online grid,
+  only overlaps are refused (same database constraint). Foreign numbers are allowed here,
+  with a message language per client; the day must be within a month back and a year
+  ahead, and no messages are sent for visits already past.
+  An existing client's details are kept. The client gets the usual confirmation with the
+  manage link if "send confirmation" is ticked. `Booking.source = staff`, `created_by`.
+- **Two-step login (TOTP, RFC 6238)** for the panel, the admin and the dev outbox:
+  after the password, a 6-digit code from an authenticator app; set up on first login by
+  typing the key (or the `otpauth://` link) into the app. Codes cannot be reused (atomic
+  check of the last step). Five wrong codes lock the account's second step for 15 minutes
+  and log the user out; the counter is kept on the device, so logging in again gives no
+  new attempts. The session remembers which device passed: removing it (lost phone: the
+  owner deletes it in the admin or runs `manage.py reset_2fa <username>`) ends the second
+  step of every open session. Note: the first login with the password enrols the
+  authenticator, so the owner should log in once with new accounts or hand over the
+  password in person. `STAFF_REQUIRE_2FA` (default on; off in the local
+  Docker setup); `check --deploy` warns when it is off.
+- **AccessLog** (read-only in the admin): phone reveals in the panel and every opening of a
+  client's page in the admin. Client lists in the admin show masked phones.
+- **Staff notifications:** new and cancelled online bookings are emailed to
+  `BOOKING_NOTIFY_EMAILS` and to the barber's account email; visits the owner enters or
+  cancels for a barber are emailed to that barber. Staff emails show the client's phone
+  masked, with a link to the panel. Bookings cannot be deleted in
+  the admin (they are cancelled; old data is anonymized by retention in stage 5).
+
 ## Testing the site end to end (owner requirement)
 
 The owner must be able to check that SMS, email and the other functions really work, both

@@ -1,0 +1,20 @@
+{% extends "staff/base_staff.html" %}
+{% load i18n %}
+{% block staff %}
+<h1 class="booking__heading">{% translate "New visit" %}</h1>
+<p class="booking__hint">{% translate "For bookings by phone or in person. The visit is confirmed at once; no SMS code is needed." %}</p>
+<form class="form" method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="notice notice--error" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+  {% for field in form %}
+    {% if field.name == "notify" %}
+    <div class="form__field form__field--check">
+      {{ field }}<label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    </div>
+    {% else %}
+      {% include "booking/field.html" with field=field %}
+    {% endif %}
+  {% endfor %}
+  <button class="button" type="submit">{% translate "Save visit" %}</button>
+</form>
+{% endblock %}
