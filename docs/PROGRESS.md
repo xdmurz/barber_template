@@ -20,11 +20,11 @@ _Last updated: 2026-12-19 (stage 6 done: the MVP roadmap is complete)._
 
 **Next step:** all six stages are done; the MVP roadmap is complete. The owner asked to
 stop after stage 6 and see the site before anything else: the demo was shown at the end
-of the build, and the owner decides what comes next. Nothing is pushed: commits are local
-(push only when the owner asks). Before going live:
+of the build, and the owner decides what comes next. Everything is pushed to GitHub
+(`main`); CI on GitHub is green, both jobs (`test` and `deploy-files`). Push only when
+the owner asks. Before going live:
 1. choose an EU host and follow `docs/deployment.md` (checklist at the end);
-2. run the CI `deploy-files` job on GitHub once (so far it was run locally from the YAML);
-3. run the e2e browser test against a staging host (`docs/deployment.md` section 10; on
+2. run the e2e browser test against a staging host (`docs/deployment.md` section 10; on
    the owner's PC Kaspersky HTTPS scanning blocks the local certificate of
    https://localhost:8443).
 
