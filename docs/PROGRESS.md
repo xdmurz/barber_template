@@ -15,7 +15,7 @@ _Last updated: 2026-12-19 (stage 5 done; stage 6 next)._
 | 2. Scheduling and slots | Done: reviewer PASS (3 rounds), gatekeeper APPROVE | `515022d` |
 | 3. Booking and SMS code | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `bc9fce5` |
 | 4. Staff | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `f17b2d1` |
-| 5. Reminders and privacy | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | STAGE5HASH |
+| 5. Reminders and privacy | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `4acf2df` |
 | 6. Deployment | Not started (hosting not chosen) | — |
 
 **Next step:** stage 6 (deployment) from the ARCHITECTURE roadmap: Caddy, Gunicorn,
