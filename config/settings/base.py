@@ -129,8 +129,19 @@ SMS_DAILY_CAP = env.int("SMS_DAILY_CAP", default=300)
 NUM_PROXIES = env.int("DJANGO_NUM_PROXIES", default=0)
 # Version of the privacy policy and terms the client agrees to; change it with the texts.
 LEGAL_TEXT_VERSION = env("LEGAL_TEXT_VERSION", default="2026-12-19")
-# Client data is anonymized this many months after the last visit (applied in stage 5).
+# Client data is anonymized after this many months with no booking of any status
+# (apply_retention).
 DATA_RETENTION_MONTHS = env.int("DATA_RETENTION_MONTHS", default=24)
+# Shorter-lived records (apply_retention): the SMS log, SMS code records and the staff
+# access log.
+SMS_LOG_RETENTION_DAYS = env.int("SMS_LOG_RETENTION_DAYS", default=90)
+VERIFICATION_RETENTION_DAYS = env.int("VERIFICATION_RETENTION_DAYS", default=30)
+ACCESS_LOG_RETENTION_MONTHS = env.int("ACCESS_LOG_RETENTION_MONTHS", default=24)
+# SMS reminders, in minutes before the visit (send_reminders, from cron). Empty = none.
+BOOKING_REMINDERS_MIN = sorted(
+    {int(m) for m in env.list("BOOKING_REMINDERS_MIN", default=["1440", "120"]) if m},
+    reverse=True,
+)
 
 # Public address of the site, used in links sent by SMS and email (no trailing slash).
 SITE_URL = env("SITE_URL", default="http://localhost:8000")
@@ -145,6 +156,10 @@ SMSAPI_URL = env("SMSAPI_URL", default="https://api.smsapi.pl/sms.do")
 SMSAPI_SENDER = env("SMSAPI_SENDER", default="")
 # True: SMSAPI validates the request but sends nothing and charges nothing.
 SMSAPI_TEST = env.bool("SMSAPI_TEST", default=False)
+# Secret part of the delivery report URL (/sms/delivery/<token>/), sent with each SMS as
+# notify_url. Empty = no delivery reports. Generate: python -c "import secrets;
+# print(secrets.token_urlsafe(32))"
+SMSAPI_CALLBACK_TOKEN = env("SMSAPI_CALLBACK_TOKEN", default="")
 # Replace Polish letters (ą→a) so an SMS fits 160 characters instead of 70.
 SMS_ASCII_ONLY = env.bool("SMS_ASCII_ONLY", default=True)
 # check --deploy warns about console/outbox in production; True allows them (staging).

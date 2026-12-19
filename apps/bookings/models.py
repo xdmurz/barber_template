@@ -28,6 +28,11 @@ class Client(models.Model):
     )
     created_at = models.DateTimeField(_("created at"), default=timezone.now)
     last_visit_at = models.DateTimeField(_("last visit"), null=True, blank=True)
+    # The client asked not to get SMS reminders (objection; set in the admin).
+    no_reminders = models.BooleanField(_("no SMS reminders"), default=False)
+    # Set when the personal data was erased (retention or a request); bookings stay for
+    # statistics, without anything that identifies the person.
+    anonymized_at = models.DateTimeField(_("anonymized at"), null=True, blank=True)
 
     class Meta:
         ordering = ["first_name", "id"]
@@ -35,6 +40,8 @@ class Client(models.Model):
         verbose_name_plural = _("clients")
 
     def __str__(self) -> str:
+        if self.anonymized_at:
+            return _("anonymized client #%(id)s") % {"id": self.pk}
         return f"{self.first_name} ({mask_phone(self.phone)})"
 
 
@@ -117,6 +124,11 @@ class Booking(models.Model):
         blank=True,
         related_name="+",
         verbose_name=_("created by"),
+    )
+    # The smallest reminder offset (minutes before the visit) already handled, so each
+    # reminder goes out once even if cron runs late or twice (BOOKING_REMINDERS_MIN).
+    last_reminder_min = models.PositiveIntegerField(
+        _("last reminder (minutes before)"), null=True, blank=True, editable=False
     )
 
     objects = BookingQuerySet.as_manager()

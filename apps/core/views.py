@@ -41,6 +41,9 @@ class LegalView(TemplateView):
             else 0,
             cancel_notice_min=settings.BOOKING_CANCEL_NOTICE_MIN,
             retention_months=settings.DATA_RETENTION_MONTHS,
+            sms_log_days=settings.SMS_LOG_RETENTION_DAYS,
+            verification_days=settings.VERIFICATION_RETENTION_DAYS,
+            reminders=bool(settings.BOOKING_REMINDERS_MIN),
         )
         return context
 

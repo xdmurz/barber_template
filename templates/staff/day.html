@@ -27,13 +27,13 @@
       {% for v in column.visits %}
       <li id="b-{{ v.booking.public_id }}" class="appt appt--{{ v.booking.status }}">
         <p class="appt__time">{{ v.local_start|time:"H:i" }}–{{ v.local_end|time:"H:i" }}</p>
-        <p class="appt__what"><strong>{{ v.booking.client.first_name }}</strong> · {{ v.booking.service.name }}</p>
+        <p class="appt__what"><strong>{% if v.booking.client.anonymized_at %}{% translate "data erased" %}{% else %}{{ v.booking.client.first_name }}{% endif %}</strong> · {{ v.booking.service.name }}</p>
         <p class="appt__status">{{ v.booking.get_status_display|capfirst }}{% if v.booking.source == "staff" %} · {% translate "entered by staff" %}{% endif %}{% if v.booking.cancelled_by %} · {{ v.booking.get_cancelled_by_display }}{% endif %}</p>
         <p class="appt__phone">
           {% if v.revealed %}<a href="tel:{{ v.phone }}">{{ v.phone }}</a>{% else %}{{ v.phone }}{% endif %}
         </p>
         <div class="appt__actions">
-          {% if not v.revealed %}
+          {% if not v.revealed and not v.booking.client.anonymized_at %}
           <form method="post" action="{% url 'staff:booking_action' v.booking.public_id %}">{% csrf_token %}
             <button class="button button--quiet button--small" name="action" value="reveal" type="submit">{% translate "Show phone" %}</button>
           </form>

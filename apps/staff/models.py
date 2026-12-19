@@ -10,6 +10,8 @@ class AccessLog(models.Model):
     class Action(models.TextChoices):
         REVEAL_PHONE = "reveal_phone", _("revealed phone number")
         VIEW_CLIENT = "view_client", _("opened client record")
+        EXPORT = "export", _("exported client data")
+        ERASE = "erase", _("erased client data")
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,

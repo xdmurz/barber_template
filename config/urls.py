@@ -7,7 +7,7 @@ from django.urls import include, path
 
 from apps.core.sitemaps import StaticViewSitemap
 from apps.core.views import healthz, robots_txt
-from apps.notifications.views import outbox_view
+from apps.notifications.views import delivery_report, outbox_view
 from apps.scheduling.views import days_view, slots_view
 
 urlpatterns = [
@@ -16,6 +16,7 @@ urlpatterns = [
     path("api/slots", slots_view, name="api_slots"),
     path("api/days", days_view, name="api_days"),
     path("dev/outbox/", outbox_view, name="dev_outbox"),
+    path("sms/delivery/<str:token>/", delivery_report, name="sms_delivery"),
     path("sitemap.xml", sitemap, {"sitemaps": {"pages": StaticViewSitemap}}, name="sitemap"),
     path(settings.ADMIN_URL, admin.site.urls),
 ]

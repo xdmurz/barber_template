@@ -159,7 +159,9 @@ def _day_context(request, day: date, revealed: Booking | None = None) -> dict:
                 "booking": booking,
                 "local_start": timezone.localtime(booking.starts_at),
                 "local_end": timezone.localtime(booking.ends_at),
-                "phone": booking.client.phone
+                "phone": ""
+                if booking.client.anonymized_at
+                else booking.client.phone
                 if revealed and revealed.pk == booking.pk
                 else mask_phone(booking.client.phone),
                 "revealed": bool(revealed and revealed.pk == booking.pk),
@@ -202,6 +204,8 @@ def booking_action(request, public_id):
     action = request.POST.get("action")
     day = timezone.localtime(booking.starts_at).date()
     if action == "reveal":
+        if booking.client.anonymized_at:
+            raise Http404  # nothing left to reveal
         AccessLog.objects.create(
             user=request.user,
             client=booking.client,
@@ -251,6 +255,9 @@ def new_booking(request):
                 )
             except services.Overlaps:
                 form.add_error(None, gettext("This time overlaps another visit of this barber."))
+                status = 409
+            except services.BookingError:
+                form.add_error(None, gettext("The visit could not be saved. Please try again."))
                 status = 409
             else:
                 day = timezone.localtime(booking.starts_at).date().isoformat()

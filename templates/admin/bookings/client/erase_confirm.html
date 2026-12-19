@@ -1,0 +1,17 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block content %}
+<p>{% translate "The name, phone number and email of these clients will be erased for good, together with their SMS log and consents. Their visits stay in the statistics without personal data. Clients with upcoming visits are skipped." %}</p>
+<ul>
+  {% for client in clients %}<li>{{ client }}</li>{% empty %}<li>{% translate "No clients to erase." %}</li>{% endfor %}
+</ul>
+{% if clients %}
+<form method="post">{% csrf_token %}
+  {% for client in clients %}<input type="hidden" name="{{ action_checkbox_name }}" value="{{ client.pk }}">{% endfor %}
+  <input type="hidden" name="action" value="erase_data">
+  <input type="hidden" name="confirm" value="yes">
+  <input type="submit" class="button" value="{% translate "Yes, erase" %}">
+  <a href="." class="button cancel-link">{% translate "Cancel" %}</a>
+</form>
+{% endif %}
+{% endblock %}

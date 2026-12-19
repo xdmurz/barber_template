@@ -3,20 +3,52 @@ msgid ""
 msgstr ""
 "Project-Id-Version: barber_template\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 13:29+0100\n"
+"POT-Creation-Date: 2026-12-19 17:14+0100\n"
 "Language: en\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: apps/bookings/admin.py:31 apps/bookings/models.py:24 apps/core/models.py:58
-#: apps/notifications/admin.py:25 apps/notifications/models.py:26
-#: apps/verification/models.py:14
+#: apps/bookings/admin.py:66
+msgid "Export data (JSON, one client)"
+msgstr ""
+
+#: apps/bookings/admin.py:72
+msgid "Select exactly one client."
+msgstr ""
+
+#: apps/bookings/admin.py:76
+msgid "This client's data was erased."
+msgstr ""
+
+#: apps/bookings/admin.py:86
+msgid "Erase data (anonymize)"
+msgstr ""
+
+#: apps/bookings/admin.py:100
+msgid "Erase client data"
+msgstr ""
+
+#: apps/bookings/admin.py:120
+#, python-format
+msgid "Erased the data of %(n)d client."
+msgid_plural "Erased the data of %(n)d clients."
+msgstr[0] ""
+msgstr[1] ""
+
+#: apps/bookings/admin.py:128
+#, python-format
+msgid "Not erased, upcoming visits must be cancelled first: %(names)s"
+msgstr ""
+
+#: apps/bookings/admin.py:134 apps/bookings/models.py:24
+#: apps/core/models.py:58 apps/notifications/admin.py:25
+#: apps/notifications/models.py:29 apps/verification/models.py:14
 msgid "phone"
 msgstr ""
 
-#: apps/bookings/admin.py:78 apps/bookings/models.py:87
+#: apps/bookings/admin.py:181 apps/bookings/models.py:94
 msgid "starts at"
 msgstr ""
 
@@ -74,12 +106,12 @@ msgstr ""
 msgid "email"
 msgstr ""
 
-#: apps/bookings/models.py:27 apps/bookings/models.py:95
+#: apps/bookings/models.py:27 apps/bookings/models.py:102
 msgid "language"
 msgstr ""
 
-#: apps/bookings/models.py:29 apps/bookings/models.py:104
-#: apps/notifications/models.py:44 apps/staff/models.py:64
+#: apps/bookings/models.py:29 apps/bookings/models.py:111
+#: apps/notifications/models.py:52 apps/staff/models.py:66
 msgid "created at"
 msgstr ""
 
@@ -87,122 +119,139 @@ msgstr ""
 msgid "last visit"
 msgstr ""
 
-#: apps/bookings/models.py:34 apps/bookings/models.py:65
-#: apps/bookings/models.py:73 apps/privacy/models.py:17
-#: apps/staff/models.py:26
-msgid "client"
+#: apps/bookings/models.py:32
+msgid "no SMS reminders"
 msgstr ""
 
 #: apps/bookings/models.py:35
+msgid "anonymized at"
+msgstr ""
+
+#: apps/bookings/models.py:39 apps/bookings/models.py:72
+#: apps/bookings/models.py:80 apps/privacy/models.py:17
+#: apps/staff/models.py:28
+msgid "client"
+msgstr ""
+
+#: apps/bookings/models.py:40
 msgid "clients"
 msgstr ""
 
-#: apps/bookings/models.py:53
+#: apps/bookings/models.py:44
+#, python-format
+msgid "anonymized client #%(id)s"
+msgstr ""
+
+#: apps/bookings/models.py:60
 msgid "awaiting SMS code"
 msgstr ""
 
-#: apps/bookings/models.py:54 apps/staff/models.py:58
+#: apps/bookings/models.py:61 apps/staff/models.py:60
 msgid "confirmed"
 msgstr ""
 
-#: apps/bookings/models.py:55
+#: apps/bookings/models.py:62
 msgid "cancelled"
 msgstr ""
 
-#: apps/bookings/models.py:56
+#: apps/bookings/models.py:63
 msgid "completed"
 msgstr ""
 
-#: apps/bookings/models.py:57
+#: apps/bookings/models.py:64
 msgid "no-show"
 msgstr ""
 
-#: apps/bookings/models.py:58
+#: apps/bookings/models.py:65
 msgid "expired (no code entered)"
 msgstr ""
 
-#: apps/bookings/models.py:61
+#: apps/bookings/models.py:68
 msgid "online"
 msgstr ""
 
-#: apps/bookings/models.py:62
+#: apps/bookings/models.py:69
 msgid "by staff"
 msgstr ""
 
-#: apps/bookings/models.py:66
+#: apps/bookings/models.py:73
 msgid "shop"
 msgstr ""
 
-#: apps/bookings/models.py:79 apps/catalog/models.py:89
+#: apps/bookings/models.py:86 apps/catalog/models.py:89
 #: apps/catalog/models.py:99 apps/scheduling/models.py:32
 #: apps/scheduling/models.py:87
 msgid "barber"
 msgstr ""
 
-#: apps/bookings/models.py:85 apps/catalog/models.py:44
+#: apps/bookings/models.py:92 apps/catalog/models.py:44
 #: apps/catalog/models.py:100
 msgid "service"
 msgstr ""
 
-#: apps/bookings/models.py:88
+#: apps/bookings/models.py:95
 msgid "ends at"
 msgstr ""
 
-#: apps/bookings/models.py:90
+#: apps/bookings/models.py:97
 msgid "blocked until"
 msgstr ""
 
-#: apps/bookings/models.py:92 apps/catalog/models.py:26
+#: apps/bookings/models.py:99 apps/catalog/models.py:26
 msgid "duration (minutes)"
 msgstr ""
 
-#: apps/bookings/models.py:93 apps/catalog/models.py:29
+#: apps/bookings/models.py:100 apps/catalog/models.py:29
 msgid "price (PLN)"
 msgstr ""
 
-#: apps/bookings/models.py:94 apps/catalog/models.py:32
+#: apps/bookings/models.py:101 apps/catalog/models.py:32
 msgid "price “from”"
 msgstr ""
 
-#: apps/bookings/models.py:97 apps/notifications/models.py:30
+#: apps/bookings/models.py:104 apps/notifications/models.py:33
 msgid "status"
 msgstr ""
 
-#: apps/bookings/models.py:99
+#: apps/bookings/models.py:106
 msgid "hold expires at"
 msgstr ""
 
-#: apps/bookings/models.py:103 apps/notifications/models.py:43
+#: apps/bookings/models.py:110 apps/notifications/models.py:51
 msgid "IP hash"
 msgstr ""
 
-#: apps/bookings/models.py:105
+#: apps/bookings/models.py:112
 msgid "confirmed at"
 msgstr ""
 
-#: apps/bookings/models.py:106
+#: apps/bookings/models.py:113
 msgid "cancelled at"
 msgstr ""
 
-#: apps/bookings/models.py:108
+#: apps/bookings/models.py:115
 msgid "cancelled by"
 msgstr ""
 
-#: apps/bookings/models.py:111
+#: apps/bookings/models.py:118
 msgid "source"
 msgstr ""
 
-#: apps/bookings/models.py:119
+#: apps/bookings/models.py:126
 msgid "created by"
 msgstr ""
 
-#: apps/bookings/models.py:126 apps/notifications/models.py:41
-#: apps/privacy/models.py:25 apps/staff/models.py:34
+#: apps/bookings/models.py:131
+msgid "last reminder (minutes before)"
+msgstr ""
+
+#: apps/bookings/models.py:138 apps/notifications/models.py:46
+#: apps/privacy/models.py:25 apps/staff/models.py:36
 #: apps/verification/models.py:12
 msgid "booking"
 msgstr ""
 
-#: apps/bookings/models.py:127
+#: apps/bookings/models.py:139
 msgid "bookings"
 msgstr ""
 
@@ -244,6 +293,18 @@ msgstr ""
 msgid ""
 "%(shop)s: we are sorry, we had to cancel your visit on %(when)s. Please book"
 " another time."
+msgstr ""
+
+#: apps/bookings/reminders.py:31
+#, python-format
+msgid ""
+"%(shop)s: reminder of your visit %(when)s, %(service)s, %(barber)s. To "
+"cancel, use the link from the confirmation SMS."
+msgstr ""
+
+#: apps/bookings/reminders.py:40
+#, python-format
+msgid "Phone: %(phone)s"
 msgstr ""
 
 #: apps/bookings/urls.py:22
@@ -535,46 +596,66 @@ msgid "booking cancelled"
 msgstr ""
 
 #: apps/notifications/models.py:19
+msgid "visit reminder"
+msgstr ""
+
+#: apps/notifications/models.py:20
 msgid "test message"
 msgstr ""
 
-#: apps/notifications/models.py:22
+#: apps/notifications/models.py:23
 msgid "queued"
 msgstr ""
 
-#: apps/notifications/models.py:23
+#: apps/notifications/models.py:24
 msgid "sent"
 msgstr ""
 
-#: apps/notifications/models.py:24
-msgid "failed"
+#: apps/notifications/models.py:25
+msgid "delivered"
+msgstr ""
+
+#: apps/notifications/models.py:26
+msgid "not delivered"
 msgstr ""
 
 #: apps/notifications/models.py:27
+msgid "failed"
+msgstr ""
+
+#: apps/notifications/models.py:30
 msgid "text"
 msgstr ""
 
-#: apps/notifications/models.py:28 apps/privacy/models.py:27
+#: apps/notifications/models.py:31 apps/privacy/models.py:27
 msgid "kind"
 msgstr ""
 
-#: apps/notifications/models.py:32
+#: apps/notifications/models.py:35
 msgid "backend"
 msgstr ""
 
-#: apps/notifications/models.py:33
+#: apps/notifications/models.py:37
 msgid "provider message id"
 msgstr ""
 
-#: apps/notifications/models.py:34
+#: apps/notifications/models.py:39
 msgid "error"
 msgstr ""
 
-#: apps/notifications/models.py:48
+#: apps/notifications/models.py:49
+msgid "delivery report"
+msgstr ""
+
+#: apps/notifications/models.py:50
+msgid "delivery report at"
+msgstr ""
+
+#: apps/notifications/models.py:56
 msgid "SMS message"
 msgstr ""
 
-#: apps/notifications/models.py:49
+#: apps/notifications/models.py:57
 msgid "SMS messages"
 msgstr ""
 
@@ -797,31 +878,39 @@ msgstr ""
 msgid "opened client record"
 msgstr ""
 
-#: apps/staff/models.py:19 apps/staff/models.py:55
+#: apps/staff/models.py:13
+msgid "exported client data"
+msgstr ""
+
+#: apps/staff/models.py:14
+msgid "erased client data"
+msgstr ""
+
+#: apps/staff/models.py:21 apps/staff/models.py:57
 msgid "user"
 msgstr ""
 
-#: apps/staff/models.py:36
+#: apps/staff/models.py:38
 msgid "action"
 msgstr ""
 
-#: apps/staff/models.py:37
+#: apps/staff/models.py:39
 msgid "when"
 msgstr ""
 
-#: apps/staff/models.py:41
+#: apps/staff/models.py:43
 msgid "access log entry"
 msgstr ""
 
-#: apps/staff/models.py:42
+#: apps/staff/models.py:44
 msgid "access log"
 msgstr ""
 
-#: apps/staff/models.py:67
+#: apps/staff/models.py:69
 msgid "two-factor device"
 msgstr ""
 
-#: apps/staff/models.py:68
+#: apps/staff/models.py:70
 msgid "two-factor devices"
 msgstr ""
 
@@ -849,8 +938,12 @@ msgstr ""
 msgid "staff/visit/<uuid:public_id>/"
 msgstr ""
 
-#: apps/staff/views.py:251
+#: apps/staff/views.py:257
 msgid "This time overlaps another visit of this barber."
+msgstr ""
+
+#: apps/staff/views.py:260
+msgid "The visit could not be saved. Please try again."
 msgstr ""
 
 #: apps/verification/apps.py:8
@@ -907,6 +1000,25 @@ msgstr ""
 
 #: templates/500.html:16
 msgid "Please try again in a moment."
+msgstr ""
+
+#: templates/admin/bookings/client/erase_confirm.html:4
+msgid ""
+"The name, phone number and email of these clients will be erased for good, "
+"together with their SMS log and consents. Their visits stay in the "
+"statistics without personal data. Clients with upcoming visits are skipped."
+msgstr ""
+
+#: templates/admin/bookings/client/erase_confirm.html:6
+msgid "No clients to erase."
+msgstr ""
+
+#: templates/admin/bookings/client/erase_confirm.html:13
+msgid "Yes, erase"
+msgstr ""
+
+#: templates/admin/bookings/client/erase_confirm.html:14
+msgid "Cancel"
 msgstr ""
 
 #: templates/base.html:8 templates/core/home.html:29
@@ -1364,6 +1476,10 @@ msgid "%(n)s visit"
 msgid_plural "%(n)s visits"
 msgstr[0] ""
 msgstr[1] ""
+
+#: templates/staff/day.html:30
+msgid "data erased"
+msgstr ""
 
 #: templates/staff/day.html:31
 msgid "entered by staff"

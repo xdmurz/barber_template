@@ -245,6 +245,7 @@ def test_full_flow_confirm_manage_cancel(client, shop):
     response = confirm(client)
     booking = Booking.objects.get()
     assert booking.status == Booking.Status.CONFIRMED
+    assert PhoneVerification.objects.filter(booking=booking, first_name="", email="").exists()
     assert booking.hold_expires_at is None and booking.confirmed_at == NOW
     manage = response["Location"]
     assert manage.startswith("/pl/rezerwacja/wizyta/") and manage.endswith("?confirmed=1")

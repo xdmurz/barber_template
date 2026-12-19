@@ -16,11 +16,14 @@ class SmsMessage(models.Model):
         CODE = "code", _("verification code")
         CONFIRMATION = "confirmation", _("booking confirmed")
         CANCELLATION = "cancellation", _("booking cancelled")
+        REMINDER = "reminder", _("visit reminder")
         TEST = "test", _("test message")
 
     class Status(models.TextChoices):
         QUEUED = "queued", _("queued")
         SENT = "sent", _("sent")
+        DELIVERED = "delivered", _("delivered")
+        UNDELIVERED = "undelivered", _("not delivered")
         FAILED = "failed", _("failed")
 
     phone = models.CharField(_("phone"), max_length=16, db_index=True)
@@ -30,7 +33,9 @@ class SmsMessage(models.Model):
         _("status"), max_length=20, choices=Status.choices, default=Status.QUEUED
     )
     backend = models.CharField(_("backend"), max_length=40)
-    provider_id = models.CharField(_("provider message id"), max_length=64, blank=True)
+    provider_id = models.CharField(
+        _("provider message id"), max_length=64, blank=True, db_index=True
+    )
     error = models.CharField(_("error"), max_length=255, blank=True)
     booking = models.ForeignKey(
         "bookings.Booking",
@@ -40,6 +45,9 @@ class SmsMessage(models.Model):
         related_name="sms_messages",
         verbose_name=_("booking"),
     )
+    # Last delivery report from the provider (SMSAPI status code, e.g. 404 = delivered).
+    delivery_code = models.PositiveSmallIntegerField(_("delivery report"), null=True, blank=True)
+    delivery_at = models.DateTimeField(_("delivery report at"), null=True, blank=True)
     ip_hash = models.CharField(_("IP hash"), max_length=64, blank=True, db_index=True)
     created_at = models.DateTimeField(_("created at"), default=timezone.now, db_index=True)
 

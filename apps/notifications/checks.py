@@ -25,6 +25,15 @@ def sms_backend_check(app_configs, **kwargs):
             ]
     if name == "smsapi" and not settings.SMSAPI_TOKEN:
         return [Error("SMS_BACKEND is smsapi but SMSAPI_TOKEN is empty.", id="notifications.E002")]
+    token = settings.SMSAPI_CALLBACK_TOKEN
+    if token and (len(token) < 24 or not token.replace("-", "").replace("_", "").isalnum()):
+        return [
+            Error(
+                "SMSAPI_CALLBACK_TOKEN must be at least 24 URL-safe characters.",
+                hint='Generate one: python -c "import secrets; print(secrets.token_urlsafe(32))"',
+                id="notifications.E003",
+            )
+        ]
     return []
 
 

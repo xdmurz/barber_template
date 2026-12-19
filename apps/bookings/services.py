@@ -99,6 +99,24 @@ def _since(now: datetime, **delta) -> datetime:
     return now - timedelta(**delta)
 
 
+def client_for_booking(phone: str, defaults: dict) -> tuple[Client, bool]:
+    """The client with this phone, locked for the rest of the transaction.
+
+    The lock makes a booking and an anonymization of the same client exclusive: if the
+    client was anonymized meanwhile (the phone became ``anon-<id>``), a new client is made.
+    Call inside ``transaction.atomic()``.
+    """
+    for _attempt in range(3):
+        client, created = Client.objects.get_or_create(phone=phone, defaults=defaults)
+        try:
+            client = Client.objects.select_for_update().get(pk=client.pk)
+        except Client.DoesNotExist:
+            continue  # deleted meanwhile by expire_holds (it never confirmed a booking)
+        if client.phone == phone and not client.anonymized_at:
+            return client, created
+    raise BookingError("client changed during booking")
+
+
 def check_sms_limits(phone: str, now: datetime) -> None:
     """Per-phone hourly and daily limits on codes, and the global daily SMS cap."""
     codes_sent = SmsMessage.objects.filter(phone=phone, kind=SmsMessage.Kind.CODE)
@@ -110,9 +128,12 @@ def check_sms_limits(phone: str, now: datetime) -> None:
         settings.SMS_LIMIT_PER_PHONE_DAY
     ):
         raise RateLimited("phone_day")
-    if SmsMessage.objects.filter(created_at__gte=_since(now, days=1)).count() >= (
-        settings.SMS_DAILY_CAP
-    ):
+    # Reminders do not count: they follow confirmed visits, and a busy day must not lock
+    # out new bookings.
+    sent_today = SmsMessage.objects.filter(created_at__gte=_since(now, days=1)).exclude(
+        kind=SmsMessage.Kind.REMINDER
+    )
+    if sent_today.count() >= settings.SMS_DAILY_CAP:
         logger.error("Daily SMS cap (%s) reached", settings.SMS_DAILY_CAP)
         raise RateLimited("daily_cap")
 
@@ -202,13 +223,9 @@ def create_hold(
         expire_stale_holds(now, candidates)
         # Nobody has proven they own this phone yet: an existing client's data stays as it
         # is, and the submitted details wait on the verification until the code is right.
-        client, _ = Client.objects.get_or_create(
-            phone=contact.phone,
-            defaults={
-                "first_name": contact.first_name,
-                "language": contact.language,
-                "created_at": now,
-            },
+        client, _ = client_for_booking(
+            contact.phone,
+            {"first_name": contact.first_name, "language": contact.language, "created_at": now},
         )
         for barber_id in candidates:
             link = links.get(barber_id)
@@ -350,6 +367,8 @@ def verify(booking: Booking, code: str, now: datetime | None = None) -> VerifyRe
         if verification.email:
             client.email = verification.email
         client.save(update_fields=["first_name", "language", "email"])
+        # The copies on the code record are no longer needed (data minimization).
+        PhoneVerification.objects.filter(pk=verification.pk).update(first_name="", email="")
     logger.info("Booking %s confirmed for %s", booking.public_id, mask_phone(booking.client.phone))
     notify.booking_confirmed(booking, token)
     return VerifyResult("ok", manage_token=token)
@@ -445,11 +464,10 @@ def create_staff_booking(
     token = secrets.token_urlsafe(32)
     with transaction.atomic():
         expire_stale_holds(now, [barber.pk])
-        client, created = Client.objects.get_or_create(
-            phone=phone,
-            defaults={"first_name": first_name, "email": email, "language": language,
-                      "created_at": now},
-        )  # fmt: skip
+        client, created = client_for_booking(
+            phone,
+            {"first_name": first_name, "email": email, "language": language, "created_at": now},
+        )
         if not created and email and not client.email:
             client.email = email
             client.save(update_fields=["email"])
@@ -494,8 +512,7 @@ def mark_visit(booking: Booking, status: str, now: datetime | None = None) -> Bo
             raise NotCancellable
         booking.status = status
         booking.save(update_fields=["status"])
-        # The last visit is the latest completed one: a no-show is not a visit (this date
-        # drives data retention).
+        # The last visit is the latest completed one: a no-show is not a visit.
         last = (
             Booking.objects.filter(client_id=booking.client_id, status=Booking.Status.COMPLETED)
             .order_by("-starts_at")

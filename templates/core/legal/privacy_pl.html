@@ -10,7 +10,7 @@
 <h2>Jakie dane zbieramy i po co</h2>
 <ul>
   <li><strong>Rezerwacja wizyty:</strong> imię, numer telefonu, opcjonalnie adres e-mail, wybrana usługa, barber i termin. Podstawa: wykonanie umowy i działania przed jej zawarciem (art. 6 ust. 1 lit. b RODO).</li>
-  <li><strong>Potwierdzenie numeru telefonu kodem SMS</strong> i wiadomości o wizycie (potwierdzenie, odwołanie): te same dane, ta sama podstawa.</li>
+  <li><strong>Potwierdzenie numeru telefonu kodem SMS</strong> i wiadomości o wizycie (potwierdzenie, odwołanie{% if reminders %}, przypomnienie przed wizytą{% endif %}): te same dane, ta sama podstawa.</li>
   <li><strong>Ochrona przed nadużyciami:</strong> skrót (hash) adresu IP, bez możliwości odczytania samego adresu, do limitów liczby rezerwacji i SMS. Podstawa: prawnie uzasadniony interes (art. 6 ust. 1 lit. f RODO).</li>
   <li><strong>Dowód zgody</strong> na regulamin i przetwarzanie danych: data i wersja tekstu. Podstawa: art. 7 ust. 1 i art. 6 ust. 1 lit. c RODO.</li>
 </ul>
@@ -28,8 +28,10 @@
 <h2>Jak długo przechowujemy dane</h2>
 <ul>
   <li>Niepotwierdzona rezerwacja (bez kodu SMS) jest usuwana po 24 godzinach.</li>
-  <li>Dane klienta są anonimizowane po {{ retention_months }} miesiącach od ostatniej wizyty.</li>
+  <li>Dane klienta (imię, telefon, e-mail) są anonimizowane po {{ retention_months }} miesiącach bez żadnej rezerwacji. Wizyty zostają w statystykach salonu bez danych osobowych.</li>
+  <li>Historia wysłanych SMS (treść, numer, status doręczenia) jest usuwana po {{ sms_log_days }} dniach; zapisy kodów SMS po {{ verification_days }} dniach.</li>
   <li>Dowód zgody przechowujemy tak długo jak dane, których dotyczy.</li>
+  <li>Na Twoją prośbę wydamy kopię danych (plik JSON) albo usuniemy je wcześniej (jeśli nie masz zaplanowanej wizyty).</li>
 </ul>
 
 <h2>Pliki cookie</h2>

@@ -4,7 +4,7 @@ This file says where the work stands and how to pick it up. It is written for a 
 or an AI assistant taking over without any earlier context. Read it first, then
 [ARCHITECTURE.md](ARCHITECTURE.md), which is the source of truth for the design and roadmap.
 
-_Last updated: 2026-12-19 (stage 4 done; stage 5 next)._
+_Last updated: 2026-12-19 (stage 5 done; stage 6 next)._
 
 ## Current status
 
@@ -15,16 +15,25 @@ _Last updated: 2026-12-19 (stage 4 done; stage 5 next)._
 | 2. Scheduling and slots | Done: reviewer PASS (3 rounds), gatekeeper APPROVE | `515022d` |
 | 3. Booking and SMS code | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `bc9fce5` |
 | 4. Staff | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `f17b2d1` |
-| 5. Reminders and privacy | Not started | — |
+| 5. Reminders and privacy | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | STAGE5HASH |
 | 6. Deployment | Not started (hosting not chosen) | — |
 
-**Next step:** stage 5 (reminders and privacy) from the ARCHITECTURE roadmap: SMS
-reminders (24 h and 2 h before), `expire_holds` and the other jobs as management commands
-for cron, data retention (`apply_retention`, based on `Client.last_visit_at`), client data
-export and anonymisation, SMS delivery reports and SMS log retention, `docs/privacy.md`.
+**Next step:** stage 6 (deployment) from the ARCHITECTURE roadmap: Caddy, Gunicorn,
+WhiteNoise, encrypted backups, error monitoring, a cron/scheduler for the four jobs,
+`docs/deployment.md`, `docs/customization.md`. Hosting is not chosen: prepare everything,
+deploy nothing. Carried into stage 6: proxy rate limit for the staff login and 2FA pages,
+`/healthz` vs `ALLOWED_HOSTS`, media served by the proxy, proxy logs without full IPs.
+After stage 6 the owner wants a stop and a demo of the site before anything else.
+
+Stage 5 in short: `send_reminders` (24 h and 2 h SMS), `apply_retention`
+(anonymization and log retention), `cleanup_media`, export and erasure actions in the
+client admin, SMSAPI delivery reports (`SMSAPI_CALLBACK_TOKEN`), `docs/privacy.md`, a
+per-client "no SMS reminders" flag. Migrations: bookings 0003–0004, notifications 0002,
+staff 0004. Tests: `tests/test_reminders_privacy.py`.
 
 How to check stage 2 by hand: README → "Availability API". Stage 3: README → "Online
-booking and checking SMS and email". Stage 4: README → "Staff panel".
+booking and checking SMS and email". Stage 4: README → "Staff panel". Stage 5: README → "Scheduled jobs, reminders and
+privacy".
 
 ## How the work is run
 
@@ -110,8 +119,7 @@ defaults; change them if the owner decides otherwise.
   barbershops are not legally obliged to close, but most do.
 - Availability API has no rate limit yet: it is read-only and bounded (max 31 days per
   request). Rate limits come with the write endpoints in stage 3.
-- Orphaned uploads left by rolled-back transactions: accepted for now; a `cleanup_media`
-  command is planned in stage 5.
+- Orphaned uploads left by rolled-back transactions: deleted by `cleanup_media` (stage 5).
 - SMS provider SMSAPI.pl and SMTP email: no credentials yet. Stage 3 builds them behind
   backends, with a dev "outbox" page and Mailpit so everything can be checked locally.
 - Hosting: not chosen; stage 6 will prepare the deployment files and docs without deploying.
@@ -138,18 +146,18 @@ defaults; change them if the owner decides otherwise.
   shifts (fine for a barbershop).
 - SMS are sent synchronously in the request (SMSAPI answers in well under a second;
   10 s timeout). A queue is not needed at this scale.
-- SMS delivery reports (delivered/failed from SMSAPI callbacks) come in stage 5; today the
-  log shows whether the provider accepted the message.
-- `expire_holds` must run from cron in production (every 5 minutes); stage 6 sets it up.
-  Without it, stale holds are still released whenever someone books that barber.
+- Cron for `expire_holds`, `send_reminders`, `apply_retention` and `cleanup_media` is set up
+  in stage 6; until then run them by hand (README).
 - The e2e browser test (`tests/e2e/`) runs against a live site and is not part of CI.
+- A reminder SMS with a long shop name, service name and phone can exceed 160 characters
+  and be billed as two SMS; keep names short or shorten the text in the `.po` file.
 - Password guessing on the staff login page is not throttled in the app; the 2FA code still
   protects the account. Stage 6 adds a rate limit at the reverse proxy for the staff login
   and two-factor pages (this also caps parallel 2FA guesses, which today can exceed five by
   about one per worker).
 - After `reset_2fa`, a still-open password session lands on authenticator setup (same risk
   as first-login enrolment). Stage 6 docs: reset 2FA together with a password change.
-- The SMS log (phone numbers) has no retention limit yet: `apply_retention` in stage 5.
+- The SMS log is deleted after 90 days by `apply_retention` (stage 5).
 - Rate limits are count-then-insert without a lock: parallel requests can exceed them by a
   few messages. Acceptable at this scale; the daily cap bounds the cost.
 - Staff emails are Polish only and the dev outbox page is English only (not translated).

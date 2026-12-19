@@ -72,18 +72,21 @@ Barber            display_name, photo, bio PL+EN, is_active, user
 BarberService     barber, service, [duration/price override]
 WorkingHours      barber, weekday, start, end
 ScheduleException barber, date, start?, end?, kind (day_off | custom_hours | break)
-Client            first_name, phone (E.164), email?, language, created_at, last_visit_at
+Client            first_name, phone (E.164), email?, language, created_at, last_visit_at,
+                  no_reminders, anonymized_at
 Booking           public_id (UUID), client, barber, service, starts_at, ends_at,
                   blocked_until (= ends_at + buffer) (UTC), duration/price snapshot, language,
                   status (pending_verification | confirmed | cancelled | completed | no_show
                   | expired), hold_expires_at, manage_token_hash, ip_hash, created_at,
-                  confirmed_at, cancelled_at
+                  confirmed_at, cancelled_at, source, created_by, cancelled_by,
+                  last_reminder_min
 PhoneVerification booking, phone, code_hash, attempts, sent_count, last_sent_at, expires_at,
                   verified_at, first_name, email (form details, applied after verification)
 Consent           client, booking, kind (booking | marketing), text_version, given_at,
                   withdrawn_at
 SmsMessage        phone, body (code masked for real providers), kind, status, backend,
-                  provider_id, error, booking, ip_hash, created_at
+                  provider_id, error, delivery_code, delivery_at, booking, ip_hash,
+                  created_at
 AccessLog         who opened which personal data, and when (stage 4)
 ```
 
@@ -204,8 +207,8 @@ slots of all barbers are merged and the booking goes to the least busy barber.
   (`SMS_ASCII_ONLY`) so a message fits 160 characters. A failed confirmation or
   cancellation message never undoes the booking; it stays in the SMS log as failed.
 - **Housekeeping:** `expire_holds` deletes unconfirmed bookings older than a day, with their
-  consents and clients who have no other bookings. The SMS log stays (rate limits); its
-  retention comes with `apply_retention` in stage 5.
+  consents and clients who have no other bookings. The SMS log stays (rate limits); it is
+  deleted after 90 days by `apply_retention` (stage 5).
 - `check --deploy` warns when SMS go to console/outbox (unless `SMS_ALLOW_FAKE_BACKEND`),
   when email is not really sent, and when `SITE_URL` is not HTTPS.
 
@@ -255,7 +258,43 @@ slots of all barbers are merged and the booking goes to the least busy barber.
   `BOOKING_NOTIFY_EMAILS` and to the barber's account email; visits the owner enters or
   cancels for a barber are emailed to that barber. Staff emails show the client's phone
   masked, with a link to the panel. Bookings cannot be deleted in
-  the admin (they are cancelled; old data is anonymized by retention in stage 5).
+  the admin (they are cancelled; old data is anonymized by `apply_retention`).
+
+## Reminders and privacy (stage 5)
+
+- **Reminders** (`apps/bookings/reminders.py`, command `send_reminders`, cron every 5–10
+  min): offsets in `BOOKING_REMINDERS_MIN` (default 1440, 120). Only the nearest due
+  reminder is sent; `Booking.last_reminder_min` is claimed by a conditional update before
+  sending, so a reminder goes out once even with parallel or late runs. A reminder that fell
+  due before the visit was confirmed is skipped. Failed reminders are not retried.
+  Clients with `no_reminders` get none. The text has no manage link (only its hash is
+  stored); it points to the confirmation SMS and the shop phone. Reminders do not count
+  toward `SMS_DAILY_CAP`.
+- **Retention** (`apps/privacy/retention.py`, command `apply_retention`, daily):
+  anonymizes clients with no booking of any status in `DATA_RETENTION_MONTHS`, and deletes
+  SMS log entries after `SMS_LOG_RETENTION_DAYS` (90), SMS code records after
+  `VERIFICATION_RETENTION_DAYS` (30, never while pending) and access log entries after
+  `ACCESS_LOG_RETENTION_MONTHS` (24). `--dry-run` only counts.
+- **Anonymization** keeps bookings for statistics: name and email emptied, phone
+  `anon-<id>`, SMS log (to their number or about their bookings), code records and
+  consents deleted, manage and IP hashes cleared, admin history entries renamed to
+  "anonymized client #id". Refused while the client has upcoming visits. Erased clients are read-only in
+  the admin; the staff panel shows "data erased" and cannot reveal anything.
+- **Data requests** in the admin (Clients): "Export data" (JSON of the client record with
+  the no-reminders flag, bookings, consents, SMS log, SMS code records, and when staff
+  opened the data; needs the change permission) and "Erase data" (with a confirmation
+  page; needs the delete permission). Both go to `AccessLog`. Clients cannot be deleted in
+  the admin, only erased. New bookings lock the client row (`client_for_booking`), so a
+  booking and an anonymization of the same client cannot interleave.
+- **Delivery reports:** with `SMSAPI_CALLBACK_TOKEN` set, every SMSAPI request carries
+  `notify_url=SITE_URL/sms/delivery/<token>/`. SMSAPI calls it with GET and up to five
+  comma-separated `MsgId`/`status` pairs, and expects the body `OK`. Status 404 marks the
+  message delivered; 401, 402, 405, 406, 407 and 412 mark it not delivered; other codes are
+  stored without changing the status, and a final status is never overwritten. A wrong
+  token gives 404.
+- **`cleanup_media`** (daily) deletes files in the upload folders (`RandomName`) that no
+  record references and that are older than 24 h.
+- Details for the owner: `docs/privacy.md`.
 
 ## Testing the site end to end (owner requirement)
 

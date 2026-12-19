@@ -293,8 +293,10 @@ def _verify_context(booking: Booking, now: datetime) -> dict:
 @require_http_methods(["GET", "HEAD", "POST"])
 def verify(request: HttpRequest, public_id) -> HttpResponse:
     booking = get_object_or_404(
+        # Code records are deleted by retention after a while; the page goes with them.
         Booking.objects.select_related("service", "barber", "verification", "client"),
         public_id=public_id,
+        verification__isnull=False,
     )
     now = timezone.now()
     if booking.status == Booking.Status.PENDING and booking.hold_expires_at <= now:

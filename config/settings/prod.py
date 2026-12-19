@@ -21,6 +21,7 @@ _RESERVED_ADMIN_PATHS = {
     "media",
     "healthz",
     "dev",
+    "sms",
     "staff",
     *(code for code, _ in LANGUAGES),
 }

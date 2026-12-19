@@ -87,6 +87,39 @@ the barber's page). The owner is a superuser, or a user in the `owner` group. On
 login everyone sets up two-step login with an authenticator app (off in the local Docker
 setup: `STAFF_REQUIRE_2FA=False`). Lost phone: `python manage.py reset_2fa <username>`.
 
+## Scheduled jobs, reminders and privacy
+
+Four management commands run from cron in production (stage 6 sets up the scheduler). Each
+can be run by hand to test it:
+
+| Command | When | What it does |
+|---|---|---|
+| `expire_holds` | every 5 min | releases timed-out holds, deletes day-old unconfirmed bookings |
+| `send_reminders` | every 5–10 min | SMS reminders 24 h and 2 h before the visit (`BOOKING_REMINDERS_MIN`) |
+| `apply_retention [--dry-run]` | daily | anonymizes clients with no booking in `DATA_RETENTION_MONTHS`, deletes old SMS log / code records / access log |
+| `cleanup_media [--dry-run]` | daily | deletes uploaded images no record uses (left by failed saves) |
+
+```cron
+*/5 * * * *  docker compose exec -T web python manage.py expire_holds
+*/5 * * * *  docker compose exec -T web python manage.py send_reminders
+30 3 * * *   docker compose exec -T web python manage.py apply_retention
+45 3 * * *   docker compose exec -T web python manage.py cleanup_media
+```
+
+Each reminder is sent once, even if cron runs late or twice; a late run sends only the
+nearest reminder, and a reminder that fell due before the visit was booked is skipped.
+To try one locally: book a visit for later today, then run
+`docker compose exec web python manage.py send_reminders` and open `/dev/outbox/`.
+
+**Data requests (RODO):** in the admin, **Clients** → select the client → action
+"Eksportuj dane" (a JSON file with everything stored) or "Usuń dane" (anonymization, with a
+confirmation page; refused while the client has upcoming visits). Both are logged in the
+access log. Details and the list of processors: [docs/privacy.md](docs/privacy.md).
+
+**SMS delivery reports:** set `SMSAPI_CALLBACK_TOKEN` (a long random value). Each SMS then
+asks SMSAPI to report delivery to `SITE_URL/sms/delivery/<token>/`, and the SMS log in the
+admin shows *delivered* / *not delivered*.
+
 ## Running tests
 
 Run them in the container (no GNU gettext needed on the host):
@@ -128,3 +161,5 @@ docker compose exec web python manage.py compilemessages --ignore=.venv
 
 - [docs/PROGRESS.md](docs/PROGRESS.md): current status, how to resume, checks to run.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): architecture, decisions and roadmap.
+- [docs/privacy.md](docs/privacy.md): personal data inventory, retention, processors, data
+  requests (RODO).

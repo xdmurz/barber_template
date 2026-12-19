@@ -3,20 +3,53 @@ msgid ""
 msgstr ""
 "Project-Id-Version: barber_template\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 13:29+0100\n"
+"POT-Creation-Date: 2026-12-19 17:14+0100\n"
 "Language: pl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
-#: apps/bookings/admin.py:31 apps/bookings/models.py:24 apps/core/models.py:58
-#: apps/notifications/admin.py:25 apps/notifications/models.py:26
-#: apps/verification/models.py:14
+#: apps/bookings/admin.py:66
+msgid "Export data (JSON, one client)"
+msgstr "Eksportuj dane (JSON, jeden klient)"
+
+#: apps/bookings/admin.py:72
+msgid "Select exactly one client."
+msgstr "Zaznacz dokładnie jednego klienta."
+
+#: apps/bookings/admin.py:76
+msgid "This client's data was erased."
+msgstr "Dane tego klienta zostały usunięte."
+
+#: apps/bookings/admin.py:86
+msgid "Erase data (anonymize)"
+msgstr "Usuń dane (anonimizacja)"
+
+#: apps/bookings/admin.py:100
+msgid "Erase client data"
+msgstr "Usuwanie danych klienta"
+
+#: apps/bookings/admin.py:120
+#, python-format
+msgid "Erased the data of %(n)d client."
+msgid_plural "Erased the data of %(n)d clients."
+msgstr[0] "Usunięto dane %(n)d klienta."
+msgstr[1] "Usunięto dane %(n)d klientów."
+msgstr[2] "Usunięto dane %(n)d klientów."
+
+#: apps/bookings/admin.py:128
+#, python-format
+msgid "Not erased, upcoming visits must be cancelled first: %(names)s"
+msgstr "Nie usunięto, najpierw trzeba odwołać nadchodzące wizyty: %(names)s"
+
+#: apps/bookings/admin.py:134 apps/bookings/models.py:24
+#: apps/core/models.py:58 apps/notifications/admin.py:25
+#: apps/notifications/models.py:29 apps/verification/models.py:14
 msgid "phone"
 msgstr "telefon"
 
-#: apps/bookings/admin.py:78 apps/bookings/models.py:87
+#: apps/bookings/admin.py:181 apps/bookings/models.py:94
 msgid "starts at"
 msgstr "początek"
 
@@ -74,12 +107,12 @@ msgstr "imię"
 msgid "email"
 msgstr "e-mail"
 
-#: apps/bookings/models.py:27 apps/bookings/models.py:95
+#: apps/bookings/models.py:27 apps/bookings/models.py:102
 msgid "language"
 msgstr "język"
 
-#: apps/bookings/models.py:29 apps/bookings/models.py:104
-#: apps/notifications/models.py:44 apps/staff/models.py:64
+#: apps/bookings/models.py:29 apps/bookings/models.py:111
+#: apps/notifications/models.py:52 apps/staff/models.py:66
 msgid "created at"
 msgstr "utworzono"
 
@@ -87,122 +120,139 @@ msgstr "utworzono"
 msgid "last visit"
 msgstr "ostatnia wizyta"
 
-#: apps/bookings/models.py:34 apps/bookings/models.py:65
-#: apps/bookings/models.py:73 apps/privacy/models.py:17
-#: apps/staff/models.py:26
+#: apps/bookings/models.py:32
+msgid "no SMS reminders"
+msgstr "bez przypomnień SMS"
+
+#: apps/bookings/models.py:35
+msgid "anonymized at"
+msgstr "zanonimizowano"
+
+#: apps/bookings/models.py:39 apps/bookings/models.py:72
+#: apps/bookings/models.py:80 apps/privacy/models.py:17
+#: apps/staff/models.py:28
 msgid "client"
 msgstr "klient"
 
-#: apps/bookings/models.py:35
+#: apps/bookings/models.py:40
 msgid "clients"
 msgstr "klienci"
 
-#: apps/bookings/models.py:53
+#: apps/bookings/models.py:44
+#, python-format
+msgid "anonymized client #%(id)s"
+msgstr "zanonimizowany klient nr %(id)s"
+
+#: apps/bookings/models.py:60
 msgid "awaiting SMS code"
 msgstr "czeka na kod SMS"
 
-#: apps/bookings/models.py:54 apps/staff/models.py:58
+#: apps/bookings/models.py:61 apps/staff/models.py:60
 msgid "confirmed"
 msgstr "potwierdzona"
 
-#: apps/bookings/models.py:55
+#: apps/bookings/models.py:62
 msgid "cancelled"
 msgstr "odwołana"
 
-#: apps/bookings/models.py:56
+#: apps/bookings/models.py:63
 msgid "completed"
 msgstr "zrealizowana"
 
-#: apps/bookings/models.py:57
+#: apps/bookings/models.py:64
 msgid "no-show"
 msgstr "nieobecność"
 
-#: apps/bookings/models.py:58
+#: apps/bookings/models.py:65
 msgid "expired (no code entered)"
 msgstr "wygasła (bez kodu)"
 
-#: apps/bookings/models.py:61
+#: apps/bookings/models.py:68
 msgid "online"
 msgstr "online"
 
-#: apps/bookings/models.py:62
+#: apps/bookings/models.py:69
 msgid "by staff"
 msgstr "przez personel"
 
-#: apps/bookings/models.py:66
+#: apps/bookings/models.py:73
 msgid "shop"
 msgstr "salon"
 
-#: apps/bookings/models.py:79 apps/catalog/models.py:89
+#: apps/bookings/models.py:86 apps/catalog/models.py:89
 #: apps/catalog/models.py:99 apps/scheduling/models.py:32
 #: apps/scheduling/models.py:87
 msgid "barber"
 msgstr "barber"
 
-#: apps/bookings/models.py:85 apps/catalog/models.py:44
+#: apps/bookings/models.py:92 apps/catalog/models.py:44
 #: apps/catalog/models.py:100
 msgid "service"
 msgstr "usługa"
 
-#: apps/bookings/models.py:88
+#: apps/bookings/models.py:95
 msgid "ends at"
 msgstr "koniec"
 
-#: apps/bookings/models.py:90
+#: apps/bookings/models.py:97
 msgid "blocked until"
 msgstr "zablokowane do"
 
-#: apps/bookings/models.py:92 apps/catalog/models.py:26
+#: apps/bookings/models.py:99 apps/catalog/models.py:26
 msgid "duration (minutes)"
 msgstr "czas trwania (minuty)"
 
-#: apps/bookings/models.py:93 apps/catalog/models.py:29
+#: apps/bookings/models.py:100 apps/catalog/models.py:29
 msgid "price (PLN)"
 msgstr "cena (zł)"
 
-#: apps/bookings/models.py:94 apps/catalog/models.py:32
+#: apps/bookings/models.py:101 apps/catalog/models.py:32
 msgid "price “from”"
 msgstr "cena „od”"
 
-#: apps/bookings/models.py:97 apps/notifications/models.py:30
+#: apps/bookings/models.py:104 apps/notifications/models.py:33
 msgid "status"
 msgstr "status"
 
-#: apps/bookings/models.py:99
+#: apps/bookings/models.py:106
 msgid "hold expires at"
 msgstr "termin trzymany do"
 
-#: apps/bookings/models.py:103 apps/notifications/models.py:43
+#: apps/bookings/models.py:110 apps/notifications/models.py:51
 msgid "IP hash"
 msgstr "skrót IP"
 
-#: apps/bookings/models.py:105
+#: apps/bookings/models.py:112
 msgid "confirmed at"
 msgstr "potwierdzono"
 
-#: apps/bookings/models.py:106
+#: apps/bookings/models.py:113
 msgid "cancelled at"
 msgstr "odwołano"
 
-#: apps/bookings/models.py:108
+#: apps/bookings/models.py:115
 msgid "cancelled by"
 msgstr "odwołał(a)"
 
-#: apps/bookings/models.py:111
+#: apps/bookings/models.py:118
 msgid "source"
 msgstr "źródło"
 
-#: apps/bookings/models.py:119
+#: apps/bookings/models.py:126
 msgid "created by"
 msgstr "utworzył(a)"
 
-#: apps/bookings/models.py:126 apps/notifications/models.py:41
-#: apps/privacy/models.py:25 apps/staff/models.py:34
+#: apps/bookings/models.py:131
+msgid "last reminder (minutes before)"
+msgstr "ostatnie przypomnienie (minut przed)"
+
+#: apps/bookings/models.py:138 apps/notifications/models.py:46
+#: apps/privacy/models.py:25 apps/staff/models.py:36
 #: apps/verification/models.py:12
 msgid "booking"
 msgstr "rezerwacja"
 
-#: apps/bookings/models.py:127
+#: apps/bookings/models.py:139
 msgid "bookings"
 msgstr "rezerwacje"
 
@@ -251,6 +301,20 @@ msgid ""
 msgstr ""
 "%(shop)s: przepraszamy, musieliśmy odwołać Twoją wizytę %(when)s. "
 "Zarezerwuj, proszę, inny termin."
+
+#: apps/bookings/reminders.py:31
+#, python-format
+msgid ""
+"%(shop)s: reminder of your visit %(when)s, %(service)s, %(barber)s. To "
+"cancel, use the link from the confirmation SMS."
+msgstr ""
+"%(shop)s: przypomnienie o wizycie %(when)s, %(service)s, %(barber)s. "
+"Odwołanie: link z SMS z potwierdzeniem."
+
+#: apps/bookings/reminders.py:40
+#, python-format
+msgid "Phone: %(phone)s"
+msgstr "Tel. %(phone)s"
 
 #: apps/bookings/urls.py:22
 msgid "booking/"
@@ -545,46 +609,66 @@ msgid "booking cancelled"
 msgstr "rezerwacja odwołana"
 
 #: apps/notifications/models.py:19
+msgid "visit reminder"
+msgstr "przypomnienie o wizycie"
+
+#: apps/notifications/models.py:20
 msgid "test message"
 msgstr "wiadomość testowa"
 
-#: apps/notifications/models.py:22
+#: apps/notifications/models.py:23
 msgid "queued"
 msgstr "w kolejce"
 
-#: apps/notifications/models.py:23
+#: apps/notifications/models.py:24
 msgid "sent"
 msgstr "wysłana"
 
-#: apps/notifications/models.py:24
+#: apps/notifications/models.py:25
+msgid "delivered"
+msgstr "doręczony"
+
+#: apps/notifications/models.py:26
+msgid "not delivered"
+msgstr "niedoręczony"
+
+#: apps/notifications/models.py:27
 msgid "failed"
 msgstr "błąd wysyłki"
 
-#: apps/notifications/models.py:27
+#: apps/notifications/models.py:30
 msgid "text"
 msgstr "treść"
 
-#: apps/notifications/models.py:28 apps/privacy/models.py:27
+#: apps/notifications/models.py:31 apps/privacy/models.py:27
 msgid "kind"
 msgstr "rodzaj"
 
-#: apps/notifications/models.py:32
+#: apps/notifications/models.py:35
 msgid "backend"
 msgstr "kanał wysyłki"
 
-#: apps/notifications/models.py:33
+#: apps/notifications/models.py:37
 msgid "provider message id"
 msgstr "ID wiadomości u dostawcy"
 
-#: apps/notifications/models.py:34
+#: apps/notifications/models.py:39
 msgid "error"
 msgstr "błąd"
 
-#: apps/notifications/models.py:48
+#: apps/notifications/models.py:49
+msgid "delivery report"
+msgstr "raport doręczenia"
+
+#: apps/notifications/models.py:50
+msgid "delivery report at"
+msgstr "czas raportu doręczenia"
+
+#: apps/notifications/models.py:56
 msgid "SMS message"
 msgstr "wiadomość SMS"
 
-#: apps/notifications/models.py:49
+#: apps/notifications/models.py:57
 msgid "SMS messages"
 msgstr "wiadomości SMS"
 
@@ -807,31 +891,39 @@ msgstr "odsłonięcie numeru telefonu"
 msgid "opened client record"
 msgstr "otwarcie karty klienta"
 
-#: apps/staff/models.py:19 apps/staff/models.py:55
+#: apps/staff/models.py:13
+msgid "exported client data"
+msgstr "wyeksportował(a) dane klienta"
+
+#: apps/staff/models.py:14
+msgid "erased client data"
+msgstr "usunął(-ęła) dane klienta"
+
+#: apps/staff/models.py:21 apps/staff/models.py:57
 msgid "user"
 msgstr "użytkownik"
 
-#: apps/staff/models.py:36
+#: apps/staff/models.py:38
 msgid "action"
 msgstr "czynność"
 
-#: apps/staff/models.py:37
+#: apps/staff/models.py:39
 msgid "when"
 msgstr "kiedy"
 
-#: apps/staff/models.py:41
+#: apps/staff/models.py:43
 msgid "access log entry"
 msgstr "wpis rejestru dostępu"
 
-#: apps/staff/models.py:42
+#: apps/staff/models.py:44
 msgid "access log"
 msgstr "rejestr dostępu"
 
-#: apps/staff/models.py:67
+#: apps/staff/models.py:69
 msgid "two-factor device"
 msgstr "urządzenie logowania dwuetapowego"
 
-#: apps/staff/models.py:68
+#: apps/staff/models.py:70
 msgid "two-factor devices"
 msgstr "urządzenia logowania dwuetapowego"
 
@@ -859,9 +951,13 @@ msgstr "personel/nowa/"
 msgid "staff/visit/<uuid:public_id>/"
 msgstr "personel/wizyta/<uuid:public_id>/"
 
-#: apps/staff/views.py:251
+#: apps/staff/views.py:257
 msgid "This time overlaps another visit of this barber."
 msgstr "Ten termin nachodzi na inną wizytę tego barbera."
+
+#: apps/staff/views.py:260
+msgid "The visit could not be saved. Please try again."
+msgstr "Nie udało się zapisać wizyty. Spróbuj ponownie."
 
 #: apps/verification/apps.py:8
 msgid "Phone verification"
@@ -918,6 +1014,28 @@ msgstr "Coś poszło nie tak"
 #: templates/500.html:16
 msgid "Please try again in a moment."
 msgstr "Spróbuj ponownie za chwilę."
+
+#: templates/admin/bookings/client/erase_confirm.html:4
+msgid ""
+"The name, phone number and email of these clients will be erased for good, "
+"together with their SMS log and consents. Their visits stay in the "
+"statistics without personal data. Clients with upcoming visits are skipped."
+msgstr ""
+"Imię, numer telefonu i e-mail tych klientów zostaną trwale usunięte, razem z"
+" historią SMS i zgodami. Wizyty zostają w statystykach, bez danych "
+"osobowych. Klienci z nadchodzącymi wizytami zostaną pominięci."
+
+#: templates/admin/bookings/client/erase_confirm.html:6
+msgid "No clients to erase."
+msgstr "Brak klientów do usunięcia."
+
+#: templates/admin/bookings/client/erase_confirm.html:13
+msgid "Yes, erase"
+msgstr "Tak, usuń"
+
+#: templates/admin/bookings/client/erase_confirm.html:14
+msgid "Cancel"
+msgstr "Anuluj"
 
 #: templates/base.html:8 templates/core/home.html:29
 msgid "Book your haircut online in a few clicks."
@@ -1395,6 +1513,10 @@ msgid_plural "%(n)s visits"
 msgstr[0] "%(n)s wizyta"
 msgstr[1] "%(n)s wizyty"
 msgstr[2] "%(n)s wizyt"
+
+#: templates/staff/day.html:30
+msgid "data erased"
+msgstr "dane usunięte"
 
 #: templates/staff/day.html:31
 msgid "entered by staff"

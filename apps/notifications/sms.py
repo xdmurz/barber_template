@@ -67,6 +67,13 @@ class LocmemBackend(BaseBackend):
         return ""
 
 
+def delivery_report_url() -> str:
+    from django.urls import reverse
+
+    path = reverse("sms_delivery", kwargs={"token": settings.SMSAPI_CALLBACK_TOKEN})
+    return settings.SITE_URL.rstrip("/") + path
+
+
 class SmsapiBackend(BaseBackend):
     """SMSAPI.pl REST API (https://www.smsapi.pl/docs). ``SMSAPI_TEST`` sends nothing."""
 
@@ -87,6 +94,8 @@ class SmsapiBackend(BaseBackend):
             params["from"] = settings.SMSAPI_SENDER
         if settings.SMSAPI_TEST:
             params["test"] = "1"
+        if settings.SMSAPI_CALLBACK_TOKEN:
+            params["notify_url"] = delivery_report_url()
         request = Request(  # noqa: S310  (fixed https URL from settings, checked above)
             settings.SMSAPI_URL,
             data=urlencode(params).encode(),

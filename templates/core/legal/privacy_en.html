@@ -11,7 +11,7 @@
 <h2>What we collect and why</h2>
 <ul>
   <li><strong>Booking a visit:</strong> first name, phone number, optionally email, the chosen service, barber and time. Legal basis: performance of a contract and steps before entering into it (GDPR art. 6(1)(b)).</li>
-  <li><strong>Confirming your phone number with an SMS code</strong> and messages about your visit (confirmation, cancellation): the same data and basis.</li>
+  <li><strong>Confirming your phone number with an SMS code</strong> and messages about your visit (confirmation, cancellation{% if reminders %}, a reminder before the visit{% endif %}): the same data and basis.</li>
   <li><strong>Abuse protection:</strong> a keyed hash of your IP address, from which the address cannot be read, used to limit the number of bookings and SMS. Legal basis: legitimate interest (art. 6(1)(f)).</li>
   <li><strong>Proof of consent</strong> to the terms and data processing: the date and text version. Legal basis: art. 7(1) and art. 6(1)(c).</li>
 </ul>
@@ -29,8 +29,10 @@
 <h2>How long we keep data</h2>
 <ul>
   <li>An unconfirmed booking (no SMS code entered) is deleted after 24 hours.</li>
-  <li>Client data is anonymized {{ retention_months }} months after the last visit.</li>
+  <li>Client data (first name, phone, email) is anonymized when there has been no booking for {{ retention_months }} months. Visits stay in the shop's statistics without personal data.</li>
+  <li>The log of sent SMS (text, number, delivery status) is deleted after {{ sms_log_days }} days; SMS code records after {{ verification_days }} days.</li>
   <li>Proof of consent is kept as long as the data it concerns.</li>
+  <li>On request we give you a copy of your data (a JSON file) or erase it earlier (if you have no upcoming visit).</li>
 </ul>
 
 <h2>Cookies</h2>
