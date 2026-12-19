@@ -16,7 +16,7 @@ _Last updated: 2026-12-19 (stage 6 done: the MVP roadmap is complete)._
 | 3. Booking and SMS code | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `bc9fce5` |
 | 4. Staff | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `f17b2d1` |
 | 5. Reminders and privacy | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `4acf2df` |
-| 6. Deployment | Done (no real deploy: hosting not chosen): reviewer PASS (3 rounds), gatekeeper APPROVE | STAGE6HASH |
+| 6. Deployment | Done (no real deploy: hosting not chosen): reviewer PASS (3 rounds), gatekeeper APPROVE | fca3069 |
 
 **Next step:** all six stages are done; the MVP roadmap is complete. The owner asked to
 stop after stage 6 and see the site before anything else: the demo was shown at the end
