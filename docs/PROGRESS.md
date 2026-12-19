@@ -14,7 +14,7 @@ _Last updated: 2026-12-19 (stage 4 done; stage 5 next)._
 | 1. Catalog and landing (+ design pass) | Done: reviewer PASS (3 rounds), gatekeeper APPROVE | `ee936fd` |
 | 2. Scheduling and slots | Done: reviewer PASS (3 rounds), gatekeeper APPROVE | `515022d` |
 | 3. Booking and SMS code | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `bc9fce5` |
-| 4. Staff | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | see `git log` ("Stage 4") |
+| 4. Staff | Done: reviewer PASS (2 rounds), gatekeeper APPROVE | `f17b2d1` |
 | 5. Reminders and privacy | Not started | — |
 | 6. Deployment | Not started (hosting not chosen) | — |
 
